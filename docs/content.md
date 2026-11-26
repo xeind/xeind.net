@@ -1,7 +1,7 @@
 # Content shape
 
 Length rules for the data in `src/lib/data/`. Companion to
-`docs/design-system.md`. **Enforced**: `npm run check:design` parses the data
+`DESIGN.md`. **Enforced**: `npm run check:design` parses the data
 files and fails on anything outside these bands, including marketing register
 ("seamless", "robust", "cutting-edge", "leveraging", "passionate").
 

@@ -703,4 +703,20 @@ variables.
   exist, and its `darkMode: "class"` contradicts the real `data-theme` switch.
   Do not edit it and do not learn from it.
 - **`.github/*.md`** — historical notes, each carrying a banner saying so.
-  Where any of them conflicts with `docs/`, `docs/` wins.
+  Where any of them conflicts with `DESIGN.md` or `docs/`, those win.
+
+---
+
+## 8. Taste
+
+Design corrections the owner made, kept as strict rules so the next session
+does not repeat the mistake. Agents append here at the end of a session in
+which the owner corrected a design choice (ui-craft's learn-taste loop), after
+the owner approves the wording. When a rule can be checked by
+`scripts/check-design-rules.mjs` or `@shadcn/lint`, the check goes there and
+the rule here points to it.
+
+Each rule: the rule, **Why**, **Evidence** (the owner's words or edit), and
+one wrong and one right example.
+
+_No rules yet._

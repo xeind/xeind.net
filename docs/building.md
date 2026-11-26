@@ -1,6 +1,6 @@
 # Building something new
 
-The generative recipe. `design-system.md` says what exists and what is legal;
+The generative recipe. `DESIGN.md` says what exists and what is legal;
 this file says how to compose a new thing from it **without further
 instruction**. If you follow this, the owner should not have to direct you
 piece by piece — that is its test.
@@ -18,7 +18,7 @@ Resolve conflicts top-down. Never resolve one silently in the other direction.
 
 1. **Works in Kozo.** The light theme breaks first; a thing that vanishes
    there is broken everywhere.
-2. **Behaviors** (design-system.md's prescriptive rules: no `dark:`, no
+2. **Behaviors** (DESIGN.md's prescriptive rules: no `dark:`, no
    shadows, brackets mean "opens", hover ink is tertiary).
 3. **Reuse an existing primitive** — even when a bespoke element would be
    slightly better. Sameness IS the design.

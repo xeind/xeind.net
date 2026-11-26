@@ -9,7 +9,7 @@ This site has a real design system. Follow it — do not invent one.
 - **`docs/building.md`** — the recipe for anything NEW: priority order, four
   passes, per-case recipes (section, card, modal, page, affordance, content).
   Read it before adding something that doesn't exist yet.
-- **`docs/design-system.md`** — tokens, color, type, shape, page architecture.
+- **`DESIGN.md`** — tokens, color, type, shape, page architecture.
   Read it before your first visual change in a session.
 - **`docs/animation.md`** — timing, easing, reduced motion, modal expansion.
 - **`docs/prd-grid-alignment.md`** and **`docs/grid-inventory.md`** — the grid's
@@ -41,7 +41,7 @@ decisions are settled in `docs/prd-grid-alignment.md`; the per-element ledger is
   Two values sit off it: `-1` (4px) between inline things that would otherwise
   touch, and `-px` for a hairline. `-0.5` `-1.5` `-3` `-5` and `space-x-*` fail
   `npm run check:design`. Specimens in `design/` and `lab/` are exempt; the
-  pages that host them are not. Full ladder: `docs/design-system.md` §5.
+  pages that host them are not. Full ladder: `DESIGN.md` §5.
 - **When an odd child forces it, the box lands on the grid and the padding
   absorbs the difference.** A 10px icon in `p-1.5` inside a hairline border is a
   24px control. Allowlist it with the arithmetic in the reason.
@@ -54,7 +54,7 @@ decisions are settled in `docs/prd-grid-alignment.md`; the per-element ledger is
   under it reads as a misalignment, not as emphasis.
 - **Ink lands on the pixel after its boundary.** A box's top rule draws at
   `top: 0`, its bottom rule at `bottom: -1px`, outside itself. `CornerDiamond`
-  offsets its trailing corners to match. `docs/design-system.md` §6 explains why.
+  offsets its trailing corners to match. `DESIGN.md` §6 explains why.
 - **Absorb a hairline, don't excuse it.** A 1px rule that pushes a flow box off
   the half-cell takes `-mt-px`, or `mt-[calc(…−1px)]` where it owns the gap.
   The patterns in use are listed in `docs/grid-inventory.md`.
@@ -83,7 +83,7 @@ decisions are settled in `docs/prd-grid-alignment.md`; the per-element ledger is
   `ui/InlineIcon`. Inline icons use `currentColor` and inherit; marks use the
   `--logo-ink-*` tone ladder, never opacity; gradients run
   `--color-secondary` → `--color-tertiary`. A hex in an SVG that renders in the
-  page is a bug. See `docs/design-system.md` §3.
+  page is a bug. See `DESIGN.md` §3.
 - **Never put `mx-auto` back on the sheet wrapper.** An auto margin halves the
   leftover width, so an odd viewport width lands the sheet's edges on `x.5` and
   every corner diamond antialiases half a pixel off its rail. `.sheet-centered`

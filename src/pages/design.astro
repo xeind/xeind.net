@@ -19,13 +19,13 @@ import DesignDirections from "@/components/design/stageshow/DesignDirections";
 import SiteProductShot from "@/components/design/stageshow/SiteProductShot";
 import { DURATION, EASING, SPRING_CONFIG } from "@/lib/config/animation";
 
-/* This page renders the system, it does not restate it — see docs/design-system.md §0.
+/* This page renders the system, it does not restate it — see DESIGN.md §0.
    The animation rows below are derived from the owning config so the specimen cannot
    drift from the values it documents.
 
    Spacing has no config module on purpose: an alias like GAP_SPACING.xs = "gap-2"
    renames a value without constraining anything. The legal scale is the 4px ladder
-   below; see docs/design-system.md §5. */
+   below; see DESIGN.md §5. */
 const SPACING_SCALE = [1, 2, 3, 4, 6, 8] as const;
 const spacingRows = SPACING_SCALE.map((step) => ({
   cls: `gap-${step}`,

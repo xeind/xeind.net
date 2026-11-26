@@ -268,7 +268,7 @@ svg {
   /* The grid: a 16px cell, an 8px half-cell. Structure — panel edges,
      dividers, section padding, band heights — lands on the cell; anything that
      flows (line-heights, small paddings, prose margins) steps in half-cells.
-     The ladder and its two exceptions are in docs/design-system.md §5, and
+     The ladder and its two exceptions are in DESIGN.md §5, and
      npm run check:design enforces them.
 
      1rem, not 16px, though it is 16px at the default font size. Every box the
@@ -679,7 +679,7 @@ footer ::selection {
    not scroll, so for it the script pins the overlay to the viewport.
 
    9998 is the ladder's rung for cursor transients that must clear the modal
-   portal (design-system.md, z-index ladder); the box is one of those, so it
+   portal (DESIGN.md, z-index ladder); the box is one of those, so it
    takes no new value. */
 .selection-dimensions {
   position: absolute;
@@ -2161,7 +2161,7 @@ pre.astro-code code > .line:last-child:not(:has(span:not(:empty))) {
    the dashed rule at background/30 that the footer's own links use. This also
    fixes Kozo, where a card-surfaced toast was light ink on light paper.
 
-   One dashed hairline and nothing else — no corner brackets. design-system.md
+   One dashed hairline and nothing else — no corner brackets. DESIGN.md
    §7 keeps brackets for clickable cards, and a toast that dismisses on click
    is still not a link.
    ======================================== */

@@ -1,5 +1,5 @@
 /**
- * Design-rule checker — makes the closed sets in docs/design-system.md real.
+ * Design-rule checker — makes the closed sets in DESIGN.md real.
  *
  *   npm run check:design            scan src/, exit 1 on non-allowlisted hits
  *   node scripts/check-design-rules.mjs --self-test   run embedded fixtures
@@ -37,7 +37,7 @@ const isSpecimen = (file) =>
 // the demos that use the kit are still checked as specimens.
 const VENDORED = "src/components/design/stageshow/kit/";
 
-// THE closed sets — this block is the owner (design-system.md §0). The doc's
+// THE closed sets — this block is the owner (DESIGN.md §0). The doc's
 // tables describe these values for humans; when they disagree, these win.
 // Extending a set is a design decision: change it here, then update the doc's
 // prose in the same commit.
@@ -85,7 +85,7 @@ const RULES = [
       }
       for (const m of line.matchAll(/\b(?:rgb|hsl)a?\(/g)) {
         // Alpha-ramp exception: rgba(0,0,0,…) / rgb(0 0 0 / …) inside a mask
-        // ramp or scrim is geometry, not color (design-system.md §3).
+        // ramp or scrim is geometry, not color (DESIGN.md §3).
         const isBlackAlpha = /(?:rgb|rgba)\(\s*0[\s,]+0[\s,]+0/.test(line);
         if (isBlackAlpha && /mask|scrim|bg-black/i.test(line)) continue;
         hits.push(m[0]);
@@ -160,7 +160,7 @@ const RULES = [
   },
   {
     id: "text-size",
-    message: "off-scale text size — the scale + three micro sizes in design-system.md §4",
+    message: "off-scale text size — the scale + three micro sizes in DESIGN.md §4",
     test(line) {
       const hits = [];
       for (const m of line.matchAll(/\btext-\[[^\]]+\]/g)) {

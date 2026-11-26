@@ -35,7 +35,7 @@ export default function ThinkingTrace({ className = "" }: { className?: string }
       >
         {/* A rule that extends into the row on hover — the site's "this opens"
             language without borrowing the corner brackets, which promise a
-            modal (design-system.md §5). Scaled, not widened: animating width
+            modal (DESIGN.md §5). Scaled, not widened: animating width
             is out (docs/animation.md §2), and scaleX off the left edge lands
             on the compositor. */}
         <span

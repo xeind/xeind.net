@@ -25,7 +25,7 @@ in six documents and a checker:
 
 | Piece                            | Job                                                 |
 | -------------------------------- | --------------------------------------------------- |
-| `docs/design-system.md`          | Tokens, closed sets, behaviors: what is legal       |
+| `DESIGN.md`                      | Tokens, closed sets, behaviors: what is legal       |
 | `docs/animation.md`              | Timing, easing, loading, navigation, reduced motion |
 | `docs/content.md`                | How long a title, description or bullet may be      |
 | `docs/building.md`               | The generative recipe: how to compose something new |

@@ -2,7 +2,7 @@
  * Freehand pencil lines, baked into SVG path data at build time. Used by the
  * precision-mark specimens on /design (design/PrecisionMarks) and by the
  * blog's margin-note leaders (blog/MarginNote.astro). The waver is
- * deterministic, so every build draws the same lines; design-system.md §5
+ * deterministic, so every build draws the same lines; DESIGN.md §5
  * ("Pencil marks") describes it.
  */
 export type Point = [number, number];

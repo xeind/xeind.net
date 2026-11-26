@@ -1,6 +1,6 @@
 # Animation
 
-Motion rules for xeind.net. Companion to `docs/design-system.md`.
+Motion rules for xeind.net. Companion to `DESIGN.md`.
 
 Source of truth: `src/lib/config/animation.ts` (JS/Motion) and the shared
 classes in `src/styles/global.css` (CSS).
@@ -271,7 +271,7 @@ stops a second copy after a `ClientRouter` swap.
 hand, in `requestAnimationFrame`. A script in `public/` cannot import
 `animation.ts`, so it restates the values: change one, change both.
 
-**Curve.** The outline is one band per visual line (`docs/design-system.md` §3).
+**Curve.** The outline is one band per visual line (`DESIGN.md` §3).
 When the selection reshapes, each band's four edges close the same share of
 their gap per millisecond, `1 − e^(−dt/τ)`. τ is `300 / (10 ln 2)`, about 43ms,
 which is `EASING.easeOutExpo` over `DURATION.slow`: within 0.1% at 300ms. The
@@ -304,7 +304,7 @@ ease-out cubic. The exit is shorter than the entrance and than any token:
 deselecting is the reader's own act, so the answer to it should come quicker.
 
 **Only a selection draws a redline.** Hover and keyboard-focus redlines on
-links and controls were removed by design call (`docs/design-system.md`).
+links and controls were removed by design call (`DESIGN.md`).
 
 **Reduced motion keeps the fades and drops the travel.** Edges and rules
 land at once, so nothing counts, stages or dims, but the fades run:

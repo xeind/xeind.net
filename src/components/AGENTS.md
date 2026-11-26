@@ -1,6 +1,6 @@
 # Writing components
 
-Read `docs/design-system.md` before your first component in a session. This file
+Read `DESIGN.md` before your first component in a session. This file
 is the shortcut: what already exists, and which file to put a new thing in.
 
 ---
@@ -36,7 +36,7 @@ set a fill it could inherit. A reusable glyph lives in `public/` and goes
 through `InlineIcon`, which masks `bg-current` through the shape. A mark that
 needs depth uses the `--logo-ink-*` tone ladder, not opacity; one that needs two
 hues uses a gradient with `--color-secondary` → `--color-tertiary` stops. Full
-rules and the two literal-color exceptions are in `docs/design-system.md` §3.
+rules and the two literal-color exceptions are in `DESIGN.md` §3.
 
 ---
 
@@ -76,7 +76,7 @@ rules and the two literal-color exceptions are in `docs/design-system.md` §3.
 <CalloutBand href="…" label="Visit my blog" icon={…} external />
 // CalloutBand is a thin wrapper; the real component is ui/CalloutLink —
 // full-width band, mask-ramp gradient, border /30 → /60 on hover (a ratified
-// brightening pattern, see design-system.md §5).
+// brightening pattern, see DESIGN.md §5).
 
 <CtaButton href="…" label="Email me" shortcut="E" />   // .astro only
 
@@ -148,7 +148,7 @@ components/
                Their scenario copy lives in lib/data/lab.ts.
 lib/
   config/      Tokens as TS: animation.ts, design.ts, site.ts
-               (no spacing module — write the Tailwind class, see design-system.md §5)
+               (no spacing module — write the Tailwind class, see DESIGN.md §5)
   data/        Content: projects, experience, awards, tools, personal
   hooks/       useReducedMotion, useFocusTrap, useMounted,
                useScrollbarCompensation, useClickSound
@@ -227,7 +227,7 @@ screen in one theme is not a result:
 Then read your diff against these four questions:
 
 1. Did I write a color, a radius, a shadow, or a duration? Remove it — use the
-   owner listed in `docs/design-system.md` §0.
+   owner listed in `DESIGN.md` §0.
 2. Does it hold in all four themes?
 3. Did I rebuild something in the table at the top of this file?
 4. Does every spacing value I wrote land on 8, and every structural one on 16?

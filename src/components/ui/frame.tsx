@@ -6,7 +6,7 @@ import { CSS_TRANSITIONS } from "@/lib/config/animation";
  * each grid; one implementation so cards cannot drift apart.
  *
  * The host element is the hover group: it carries `group relative` and these
- * render inside it. Brackets promise a modal (design-system.md §5) — a card
+ * render inside it. Brackets promise a modal (DESIGN.md §5) — a card
  * that opens nothing takes DashedBorders alone.
  */
 

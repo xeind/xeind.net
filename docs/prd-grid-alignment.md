@@ -153,7 +153,7 @@ held against it, even though it floats free of the drawn grid.
   allowlist lines instead, both geometry: a square centred on a point needs
   half its own size back, and a 10px icon in `p-1.5` inside a border is a 24px
   control.
-- The spacing guidance in `docs/design-system.md` §5 and the `global.css`
+- The spacing guidance in `DESIGN.md` §5 and the `global.css`
   comments were rewritten; dead `.bg-hero-grid` removed.
 - The ruler stays, already ship-gated behind `import.meta.env.DEV` in
   `Layout.astro`. `?grid` and its cache-busting trap are documented in §5.
