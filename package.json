@@ -8,7 +8,7 @@
     "preview": "astro preview --port 3181",
     "start": "astro preview --port 3181",
     "check": "astro check",
-    "lint": "eslint .",
+    "lint": "eslint .; status=$?; node scripts/check-design-rules.mjs || status=1; exit $status",
     "blog:images": "node scripts/optimize-blog-images.mjs",
     "claude:frames": "node scripts/extract-claude-frames.mjs",
     "format": "prettier --write .",
