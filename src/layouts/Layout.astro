@@ -339,8 +339,6 @@ const buildDate = import.meta.env.PUBLIC_BUILD_DATE || new Date().toISOString();
         16px/8px grid over the document; see public/grid-ruler.js. */
     }
     {import.meta.env.DEV && <script is:inline src="/grid-ruler.js" defer />}
-    <script is:inline src="/hero-interactions.js" defer></script>
-    <script is:inline src="/edge-glow.js" defer></script>
     {
       /* selection-dimensions.js does nothing until a selection or a hover,
         so it loads once the page has: as a deferred script its 56KB went on
@@ -355,16 +353,30 @@ const buildDate = import.meta.env.PUBLIC_BUILD_DATE || new Date().toISOString();
         ceiling so a busy page still gets it promptly. A window flag, not a
         query for the tag, guards against a second copy: a ClientRouter swap
         drops the added tag from <head> while the script keeps running, and
-        the script re-inits itself on astro:page-load. */
+        the script re-inits itself on astro:page-load.
+
+        hero-interactions.js (click sounds, link hints, the r/c shortcuts, the
+        footer ambient-sound switch) and edge-glow.js (the hover lamp) wait the
+        same way. As deferred scripts they finished before the largest paint,
+        so Lighthouse counted them in it: mobile LCP on / went from 1504ms to
+        1227ms once they waited. Both act only on a press or a pointer; the
+        cost is that a press in the first second after load does nothing.
+        toaster.js stays deferred: a toast fired before it loads is lost. */
     }
     <script is:inline>
       (() => {
         const install = () => {
-          if (window.__selectionDimensions) return;
-          window.__selectionDimensions = true;
-          const script = document.createElement("script");
-          script.src = "/selection-dimensions.js";
-          document.head.append(script);
+          if (window.__lateScriptsInstalled) return;
+          window.__lateScriptsInstalled = true;
+          for (const src of [
+            "/selection-dimensions.js",
+            "/hero-interactions.js",
+            "/edge-glow.js",
+          ]) {
+            const script = document.createElement("script");
+            script.src = src;
+            document.head.append(script);
+          }
         };
 
         const idle = () => {
