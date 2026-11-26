@@ -23,6 +23,17 @@ const EXTENSIONS = new Set([".tsx", ".ts", ".astro", ".css", ".mdx"]);
 const TIMING_SOURCES = new Set(["src/lib/config/animation.ts", "src/styles/global.css"]);
 const COLOR_SOURCES = new Set(["src/styles/global.css"]);
 
+// Error messages name the fix, so an agent can repair a violation from the
+// lint output alone. The legal values are read from their owners (the first
+// @theme block in global.css), so a message cannot drift from the system.
+const THEME = readFileSync(join(ROOT, "src/styles/global.css"), "utf8").match(
+  /@theme\s*\{([\s\S]*?)\n\}/,
+)[1];
+const themeNames = (prefix) =>
+  [...THEME.matchAll(new RegExp(`--${prefix}-([a-z0-9-]+):`, "g"))].map((m) => m[1]);
+const COLOR_ROLES = themeNames("color").filter((name) => !name.endsWith("-hover"));
+const TEXT_SCALE = themeNames("text").map((name) => `text-${name}`);
+
 // Specimens draw arbitrary geometry to show it — a figure demonstrating a 6px
 // step must be free to write one. Both directories are specimens-only
 // (src/components/AGENTS.md); nothing in them ships to a real page. The pages
@@ -72,7 +83,7 @@ const stripVariants = (cls) => cls.slice(cls.lastIndexOf(":") + 1);
 const RULES = [
   {
     id: "raw-color",
-    message: "literal color — use a token utility, color-mix(), or a variable in global.css",
+    message: `literal color — use a role utility (text-, bg-, border-) + ${COLOR_ROLES.join(" | ")}, each with a -hover variant where one exists; or color-mix() over those variables (DESIGN.md §3)`,
     test(line, file) {
       if (COLOR_SOURCES.has(file)) return [];
       if (/^\s*(\/\/|\*|\/\*|\{?\s*\/\*)/.test(line)) return []; // comments
@@ -95,7 +106,7 @@ const RULES = [
   },
   {
     id: "radius",
-    message: "rounded corner — sharp corners only ([1px]/[2px] optical corrections excepted)",
+    message: `rounded corner — remove it or use rounded-none; ${[...RADII].filter((r) => r !== "rounded-none").join(" / ")} only as an optical correction (DESIGN.md §5)`,
     test(line) {
       const hits = [];
       // No trailing boundary assertion: `-[1px]` ends in `]`, which defeats
@@ -114,7 +125,8 @@ const RULES = [
   },
   {
     id: "shadow",
-    message: "shadow — depth comes from hairlines and corner marks",
+    message:
+      "shadow — remove it; show depth with a hairline (border border-border) or corner marks (CornerDiamond, Panel)",
     test(line, file) {
       if (file === "src/styles/global.css" && /--text-shadow/.test(line)) return [];
       const hits = [];
@@ -160,7 +172,7 @@ const RULES = [
   },
   {
     id: "text-size",
-    message: "off-scale text size — the scale + three micro sizes in DESIGN.md §4",
+    message: `off-scale text size — use ${TEXT_SCALE.join(", ")}, or a micro size: ${[...TEXT_ARBITRARY].join(", ")} (DESIGN.md §4)`,
     test(line) {
       const hits = [];
       for (const m of line.matchAll(/\btext-\[[^\]]+\]/g)) {
@@ -174,7 +186,8 @@ const RULES = [
   },
   {
     id: "spacing",
-    message: "off-grid spacing — 8px half-cells, or -1/4px between inline things (§5)",
+    message:
+      "off-grid spacing — use an even step: 2 (8px), 4 (16px), 6 (24px), 8 (32px), 12 (48px)…; 1 (4px) only between inline things; px for a hairline; arbitrary values only at a multiple of 8px or 1px off one (DESIGN.md §5)",
     test(line, file) {
       if (isSpecimen(file) || file.endsWith(".css")) return [];
       const hits = [];
