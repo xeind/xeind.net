@@ -7,6 +7,12 @@
       "skillPath": "skills/agents-sdk/SKILL.md",
       "computedHash": "a9f1d15143627d772d318e8675f8a26999d372592d21a2134d25c2ed15ebc8e5"
     },
+    "build-webmcp-tools": {
+      "source": "GoogleChromeLabs/webmcp-tools",
+      "sourceType": "github",
+      "skillPath": "webmcp-skills/skills/build-webmcp-tools/SKILL.md",
+      "computedHash": "0bc7ef62c60b211905c4fa6fcb3285349ff9d0ad919429299dfc16c3c0e514f6"
+    },
     "cloudflare": {
       "source": "cloudflare/skills",
       "sourceType": "github",
