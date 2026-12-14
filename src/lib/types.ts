@@ -30,6 +30,8 @@ export interface Project {
   imageUrl?: string;
   liveUrl?: string;
   githubUrl?: string;
+  /** Set false to hide the project everywhere it is listed; the entry stays
+      in the data. */
   featured?: boolean;
   /** Set false for a project with nothing to open — the grid renders it as a
       plate with no brackets and no modal, per the corner-bracket rule. */

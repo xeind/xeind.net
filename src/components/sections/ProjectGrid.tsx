@@ -8,6 +8,8 @@ import { DashedBorders, CornerBrackets, GradientBackground } from "@/components/
 import ProjectLogo from "@/components/sections/ProjectLogo";
 import ArrowUpRight from "@/components/ui/ArrowUpRight";
 import InlineLink from "@/components/ui/InlineLink";
+import Panel from "@/components/ui/Panel";
+import SectionDivider from "@/components/ui/SectionDivider";
 import { ICON_CONFIG } from "@/lib/config/design";
 import { SPRING_CONFIG, CSS_TRANSITIONS } from "@/lib/config/animation";
 import { useScrollbarCompensation } from "@/lib/hooks/useScrollbarCompensation";
@@ -22,6 +24,33 @@ import {
 } from "@/lib/hooks/useClickSound";
 
 type ResolvedTheme = "light" | "dark" | "nightingale" | "blueprint";
+
+/* One island draws both sections, so they share one modal and one
+   hydration. The last panel closes the page, so it drops its bottom edge.
+
+   Tools runs six across, the "same card at six per row" specimen on /design:
+   112/128px plates, a smaller name, and the type tag gone below 11rem. Six
+   columns cannot land on whole cells: 6 × 136 + 5 × 16 = 896, and 136 is 8.5
+   cells, so every other plate's texture starts half a cell out of phase. That
+   was the owner's call over the three-across rule below. */
+const PROJECT_SECTIONS = [
+  {
+    type: "Personal",
+    title: "Tools",
+    grid: "grid-cols-3 md:grid-cols-6",
+    card: "h-28 sm:h-32",
+    name: "bottom-2 text-sm",
+    tag: "bottom-2",
+  },
+  {
+    type: "Client",
+    title: "Client work",
+    grid: "grid-cols-1 min-[368px]:grid-cols-2 md:grid-cols-3",
+    card: "h-32 sm:h-36",
+    name: "bottom-3 text-base",
+    tag: "bottom-3",
+  },
+] as const;
 
 function getResolvedTheme(): ResolvedTheme {
   if (typeof document === "undefined") return "dark";
@@ -84,12 +113,31 @@ function CloseIcon({ size, strokeWidth, className, ...props }: IconProps) {
 function withLinks(text: string) {
   const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
 
+  /* Join the last two words with a no-break space, so no bullet ends on a
+     lone word. `text-wrap: pretty` asks for the same thing, but browsers
+     without it left Tockpad's "it." and Chozi's "viewport." alone on a line
+     (measured 2026-12-14). The space lives in the last plain-text part that
+     has one; when a bullet ends on a link, that space sits just before it,
+     and the link itself must not wrap either: "ai-job-search" broke at its
+     hyphens on a phone and left "search." alone. */
+  const last = parts.findLastIndex((part, i) => i % 2 === 0 && part.includes(" "));
+  if (last !== -1) {
+    const at = parts[last].lastIndexOf(" ");
+    parts[last] = `${parts[last].slice(0, at)}\u00a0${parts[last].slice(at + 1)}`;
+  }
+
   return parts.map((part, i) => {
     const match = part.match(/^\[([^\]]+)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/);
     if (!match) return part;
 
     return (
-      <InlineLink key={i} href={match[2]} external hintLabel={match[3]}>
+      <InlineLink
+        key={i}
+        href={match[2]}
+        external
+        hintLabel={match[3]}
+        className={last !== -1 && i === last + 1 ? "whitespace-nowrap" : ""}
+      >
         {match[1]}
       </InlineLink>
     );
@@ -495,11 +543,18 @@ export default function ProjectGrid() {
           document.body,
         )}
 
-      {/* Project Grid */}
-      <div className="space-y-4">
-        <h2 className="text-foreground font-serif text-2xl leading-8">Projects</h2>
+      {PROJECT_SECTIONS.map((section, index) => (
+        <Fragment key={section.type}>
+          {index > 0 && <SectionDivider variant="grid" />}
+          <Panel
+            {...(index === PROJECT_SECTIONS.length - 1
+              ? { edges: "top" as const, ornaments: "top" as const }
+              : {})}
+          >
+            <div className="space-y-4">
+              <h2 className="text-foreground font-serif text-2xl leading-8">{section.title}</h2>
 
-        {/* Three across at the cap, not four. The content column is 896 (56
+              {/* Three across at the cap, not four. The content column is 896 (56
             cells), so four columns with a 16px gap leave 848/4 = 212 per
             plate — 13 cells and a 4px remainder, which the plate's own 16px
             texture ends on as a sliver. Worse, each plate then starts 4px
@@ -508,133 +563,138 @@ export default function ProjectGrid() {
             exactly: 3 × 288 + 2 × 16 = 896, 18 cells each, one shared phase.
             The only four-column width that works is 176 with a 64px gap, and
             four whole cells of air read as a different section. */}
-        <div className="grid w-full grid-cols-1 gap-4 min-[368px]:grid-cols-2 md:grid-cols-3">
-          {projects.map((project) => {
-            const primaryUrl = getPrimaryProjectUrl(project);
-            // Nothing to open: no link, and no copy for a modal to show.
-            const openable =
-              project.interactive !== false &&
-              Boolean(primaryUrl || project.description || project.longDescription?.length);
+              <div className={`grid w-full gap-4 ${section.grid}`}>
+                {projects
+                  .filter((project) => project.type === section.type)
+                  .map((project) => {
+                    const primaryUrl = getPrimaryProjectUrl(project);
+                    // Nothing to open: no link, and no copy for a modal to show.
+                    const openable =
+                      project.interactive !== false &&
+                      Boolean(primaryUrl || project.description || project.longDescription?.length);
 
-            return (
-              /* The wrapper is the hover group and owns the cell box; the
+                    return (
+                      /* The wrapper is the hover group and owns the cell box; the
                  button fills it. The external-link anchor is a SIBLING of the
                  button, layered above it — an <a> inside a <button> is invalid
                  interactive nesting, unreliable for keyboards and readers. As
                  siblings each is its own tab stop and clicks never cross. */
-              /* A dead plate still answers a press — with a thump, not a click,
+                      /* A dead plate still answers a press — with a thump, not a click,
                  so the sound says "solid" where the click says "opens". The
                  handler sits on the wrapper because browsers drop pointer
                  events on a disabled button (Firefox drops them outright), so
                  the button lets them through to the wrapper instead. */
-              <div
-                key={project.id}
-                className="group relative h-32 sm:h-36"
-                {...(openable ? {} : { onPointerDown: thump })}
-              >
-                <motion.button
-                  layoutId={`card-${project.id}`}
-                  {...(openable
-                    ? { onMouseEnter: brush, onClick: () => handleProjectClick(project) }
-                    : { disabled: true })}
-                  className={`bg-muted focus-visible:ring-accent focus-visible:ring-offset-background absolute inset-0 overflow-hidden text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none ${openable ? "cursor-pointer" : "pointer-events-none"}`}
-                  style={{ borderRadius: 0 }}
-                  transition={closeTransition}
-                >
-                  {openable && <span className="sr-only">View details for</span>}
-                  <DashedBorders />
-                  {/* Brackets promise a modal. A project with nothing written up
+                      <div
+                        key={project.id}
+                        className={`group relative ${section.card}`}
+                        {...(openable ? {} : { onPointerDown: thump })}
+                      >
+                        <motion.button
+                          layoutId={`card-${project.id}`}
+                          {...(openable
+                            ? { onMouseEnter: brush, onClick: () => handleProjectClick(project) }
+                            : { disabled: true })}
+                          className={`bg-muted focus-visible:ring-accent focus-visible:ring-offset-background absolute inset-0 overflow-hidden text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none ${openable ? "cursor-pointer" : "pointer-events-none"}`}
+                          style={{ borderRadius: 0 }}
+                          transition={closeTransition}
+                        >
+                          {openable && <span className="sr-only">View details for</span>}
+                          <DashedBorders />
+                          {/* Brackets promise a modal. A project with nothing written up
                     and nowhere to go gets the dashed border alone. */}
-                  {openable && <CornerBrackets />}
-                  {openable && <GradientBackground />}
+                          {openable && <CornerBrackets />}
+                          {openable && <GradientBackground />}
 
-                  {/* The plate: one figure carrying its own labels. @container so
+                          {/* The plate: one figure carrying its own labels. @container so
                     the tag decides for itself whether it fits — the same card
                     is used at three and at six per row. */}
-                  <motion.div
-                    layoutId={`image-${project.id}`}
-                    /* pb-4, not 0 and not the full label height. Centred on the
+                          <motion.div
+                            layoutId={`image-${project.id}`}
+                            /* pb-4, not 0 and not the full label height. Centred on the
                      box the mark crowds the name; centred on the free space
                      above the labels it reads high, because the label row is
                      light text and carries less visual weight than its height
                      suggests. Measured on a 144px plate: ink lands 40 from the
                      top and 32 clear of the text. */
-                    className="@container absolute inset-0 flex items-center justify-center pb-4"
-                    transition={closeTransition}
-                  >
-                    <div className="bg-grid-pattern pointer-events-none absolute inset-0 z-0 [mask-image:linear-gradient(to_top,black_50%,transparent_100%)] opacity-30" />
-                    {project.imageUrl ? (
-                      <ProjectLogo
-                        projectId={project.id}
-                        theme={resolvedTheme}
-                        alt={project.title}
-                        className={`relative z-10 ${ICON_SIZES[project.iconSize || "normal"].grid}`}
-                      />
-                    ) : (
-                      /* No mark yet — the bare id stands in for one. No box
+                            className="@container absolute inset-0 flex items-center justify-center pb-4"
+                            transition={closeTransition}
+                          >
+                            <div className="bg-grid-pattern pointer-events-none absolute inset-0 z-0 [mask-image:linear-gradient(to_top,black_50%,transparent_100%)] opacity-30" />
+                            {project.imageUrl ? (
+                              <ProjectLogo
+                                projectId={project.id}
+                                theme={resolvedTheme}
+                                alt={project.title}
+                                className={`relative z-10 ${ICON_SIZES[project.iconSize || "normal"].grid}`}
+                              />
+                            ) : (
+                              /* No mark yet — the bare id stands in for one. No box
                        around it: a dashed outline reads as a border treatment
                        on this plate, and the plate already has one. */
-                      <span className="relative z-10 flex h-12 w-12 items-center justify-center">
-                        <span className="text-foreground/30 group-hover:text-foreground/60 font-mono text-[0.625rem] transition-colors motion-reduce:transition-none">
-                          {project.id}
-                        </span>
-                      </span>
-                    )}
+                              <span className="relative z-10 flex h-12 w-12 items-center justify-center">
+                                <span className="text-foreground/30 group-hover:text-foreground/60 font-mono text-[0.625rem] transition-colors motion-reduce:transition-none">
+                                  {project.id}
+                                </span>
+                              </span>
+                            )}
 
-                    <motion.h3
-                      layoutId={`title-${project.id}`}
-                      className="text-accent absolute bottom-3 left-3 z-10 font-serif text-base leading-none"
-                      transition={closeTransition}
-                    >
-                      {project.title}
-                    </motion.h3>
-                    <motion.p
-                      layoutId={`type-${project.id}`}
-                      /* invisible, not hidden: this tag is the modal tag's
+                            <motion.h3
+                              layoutId={`title-${project.id}`}
+                              className={`text-accent absolute left-3 z-10 font-serif leading-none ${section.name}`}
+                              transition={closeTransition}
+                            >
+                              {project.title}
+                            </motion.h3>
+                            <motion.p
+                              layoutId={`type-${project.id}`}
+                              /* invisible, not hidden: this tag is the modal tag's
                          layoutId source. display:none leaves Motion no rect
                          to morph from, so on narrow plates (phones) the
                          modal's tag flew in from a garbage position.
                          visibility keeps the measurable box at the plate
                          corner — same look (it's absolute), real origin. */
-                      className="text-foreground/40 absolute right-3 bottom-3 z-10 font-mono text-[0.625rem] tracking-wide @max-[11rem]:invisible"
-                      transition={closeTransition}
-                    >
-                      {project.type}
-                    </motion.p>
-                  </motion.div>
-                </motion.button>
+                              className={`text-foreground/40 absolute right-3 z-10 font-mono text-[0.625rem] tracking-wide @max-[11rem]:invisible ${section.tag}`}
+                              transition={closeTransition}
+                            >
+                              {project.type}
+                            </motion.p>
+                          </motion.div>
+                        </motion.button>
 
-                {/* External link — sibling of the button, above it. Revealed by
+                        {/* External link — sibling of the button, above it. Revealed by
                     hovering anywhere on the cell or focusing either control.
                     Its own corner, well clear of the plate's labels and of the
                     middle, where the eye aims to open the card. */}
-                {primaryUrl && (
-                  <div
-                    className="group-keyboard:opacity-100 absolute top-3 right-3 z-10 leading-none opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none"
-                    style={t}
-                  >
-                    {/* The modal's arrow shares this layoutId and is the same
+                        {primaryUrl && (
+                          <div
+                            className="group-keyboard:opacity-100 absolute top-3 right-3 z-10 leading-none opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none"
+                            style={t}
+                          >
+                            {/* The modal's arrow shares this layoutId and is the same
                         size, so opening a card carries the mark from this corner
                         to the modal's opposite one — a translate, no scaling. */}
-                    <motion.a
-                      layoutId={`link-${project.id}`}
-                      href={primaryUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-accent hover:text-tertiary flex items-center leading-none transition-colors motion-reduce:transition-none"
-                      style={tFast}
-                      transition={closeTransition}
-                      aria-label={`Open ${project.title} in new tab`}
-                    >
-                      <ArrowUpRight size={ICON_CONFIG.sizes.md} />
-                    </motion.a>
-                  </div>
-                )}
+                            <motion.a
+                              layoutId={`link-${project.id}`}
+                              href={primaryUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-accent hover:text-tertiary flex items-center leading-none transition-colors motion-reduce:transition-none"
+                              style={tFast}
+                              transition={closeTransition}
+                              aria-label={`Open ${project.title} in new tab`}
+                            >
+                              <ArrowUpRight size={ICON_CONFIG.sizes.md} />
+                            </motion.a>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
               </div>
-            );
-          })}
-        </div>
-      </div>
+            </div>
+          </Panel>
+        </Fragment>
+      ))}
     </>
   );
 }

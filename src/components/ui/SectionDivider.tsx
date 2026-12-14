@@ -22,8 +22,14 @@ function DividerAccent() {
 
 export default function SectionDivider({ variant = "dashed" }: SectionDividerProps) {
   if (variant === "grid") {
+    /* suppressHydrationWarning: ProjectGrid's island holds one of these, and
+       public/edge-glow.js marks the shell data-edge-glow-bound before the
+       island hydrates, so the server HTML and the DOM differ on purpose. */
     return (
-      <div className="edge-glow-shell edge-glow-shell-horizontal relative h-4">
+      <div
+        className="edge-glow-shell edge-glow-shell-horizontal relative h-4"
+        suppressHydrationWarning
+      >
         <DividerAccent />
         {/* Transparent glow strips overlapping the adjacent Panels' own
             full-bleed hairlines — the divider draws no lines of its own. Both

@@ -1,6 +1,23 @@
 import type { Project } from "@/lib/types";
 
-export const projects: Project[] = [
+const allProjects: Project[] = [
+  {
+    id: "rex-fingers",
+    title: "rex-fingers",
+    type: "Personal",
+    description: "Letter hints over a Rex pane",
+    longDescription: [
+      "Letter hints over the paths, URLs and hashes in a [Rex](https://www.superlogical.com/rex) pane. Type a hint and the match goes to the clipboard.",
+      "A port of [tmux-fingers](https://github.com/Morantron/tmux-fingers): Alt-f hints the focused pane, Alt-Shift-f every pane in the window.",
+    ],
+    technologies: ["Go", "Lua", "Rex"],
+    imageUrl: "/projects/rex-fingers.svg",
+    iconSize: "large",
+    liveUrl: "https://github.com/xeind/rex-fingers",
+    featured: true,
+    year: 2026,
+  },
+
   {
     id: "vallow",
     title: "Vallow",
@@ -35,23 +52,67 @@ export const projects: Project[] = [
   },
 
   {
-    id: "atax",
-    title: "ATAX",
+    id: "tockpad",
+    title: "Tockpad",
     type: "Personal",
-    description: "Image encryption and decryption tool",
+    description: "Keyboard navigation for macOS",
     longDescription: [
-      "Chaotic-map encryption scheme achieving high diffusion, randomness, and strong security.",
-      "Validated with Entropy 7.9982, UACI 33.46%, NPCR 99.61%, Correlation -0.0008, and 21ms runtime.",
+      "Free, open-source keyboard navigation for macOS. Press a hotkey and every clickable element gets a letter tag; type it to click.",
+      "Rust and AppKit with a SwiftUI settings window: one small binary with no runtime dependencies beyond macOS.",
     ],
-    // atax.dev is gone, so the liveUrl went with it and the card no longer
-    // opens: a modal that ends in a dead end is worse than a plain plate. The
-    // write-up stays here for the day the site comes back — drop `interactive`
-    // and the card works again.
-    interactive: false,
-    technologies: ["TypeScript", "Python", "React", "Docker"],
+    technologies: ["Rust", "AppKit", "SwiftUI"],
+    imageUrl: "/projects/tockpad.svg",
+    liveUrl: "https://github.com/xeind/tockpad",
     featured: true,
-    year: 2024,
-    imageUrl: "/projects/atax.svg",
+    year: 2026,
+  },
+
+  {
+    id: "pi-extensions",
+    title: "pi extensions",
+    type: "Personal",
+    description: "Extensions for the pi coding agent",
+    longDescription: [
+      "pi-tatui redraws a [pi](https://pi.dev) session: each tool call becomes one compact row with a braille wave, a timer, then a check or a cross.",
+      "[pi-nvim-lsp](https://pi.dev/packages/pi-nvim-lsp) gives pi the language servers and formatters from a Neovim config, found where Neovim finds them.",
+    ],
+    technologies: ["TypeScript", "Neovim"],
+    projectLinks: [{ label: "pi-nvim-lsp", url: "https://pi.dev/packages/pi-nvim-lsp" }],
+    featured: true,
+    year: 2026,
+    imageUrl: "/projects/pi-extensions.svg",
+  },
+
+  {
+    id: "inobra",
+    title: "Inobra",
+    type: "Personal",
+    description: "A job search that runs on my own machine",
+    longDescription: [
+      "A browser over scraped job listings and an application tracker, built on a fork of [ai-job-search](https://github.com/MadsLorentzen/ai-job-search).",
+      "Bun serves and bundles it in one process. It runs on a home server, reachable over Tailscale.",
+    ],
+    technologies: ["TypeScript", "React", "Bun"],
+    imageUrl: "/projects/inobra.svg",
+    // Hidden: the owner left Inobra off the page (2026-12-14).
+    featured: false,
+    year: 2026,
+  },
+
+  {
+    id: "caleido",
+    title: "Caleido",
+    type: "Personal",
+    description: "Film grain, halation and bloom for photos",
+    longDescription: [
+      "A desktop app on [GPUI](https://www.gpui.rs) that gives a photo film grain, halation and bloom, with tone controls from warmth to fade.",
+      "The preview renders at 480 px while a slider moves and sharpens to 1080 px when it stops. Export runs at full size.",
+      "Each stage is cached, so moving one slider re-renders only the stages after it.",
+    ],
+    technologies: ["Rust", "GPUI"],
+    featured: true,
+    year: 2026,
+    imageUrl: "/projects/caleido.svg",
   },
 
   {
@@ -71,13 +132,30 @@ export const projects: Project[] = [
   },
 
   {
+    id: "matchguarantee",
+    title: "Match Guarantee",
+    type: "Client",
+    description: "Lead funnels, call summaries and an AI chat",
+    longDescription: [
+      "Replaced a WordPress booking page with [Astro](https://astro.build) funnels on Cloudflare: every step saves to D1 and syncs to GoHighLevel.",
+      "Sales calls are transcribed, summarized by a model and filed as CRM notes. The summary step costs under 0.1 cent a call.",
+      "An AI coaching chat that turns a question into a lead, with session limits and a daily budget enforced on the server.",
+    ],
+    technologies: ["Astro", "Cloudflare", "D1", "TypeScript"],
+    liveUrl: "https://matchguarantee.com",
+    featured: true,
+    year: 2026,
+    imageUrl: "/projects/matchguarantee.svg",
+  },
+
+  {
     id: "chozi",
     title: "Chozi",
     type: "Client",
     description: "SEO pass on a Next.js property marketplace",
     longDescription: [
       "Server-rendered browse pages for every province, canton and zone on a [Next.js](https://nextjs.org) property marketplace, each in its own sitemap.",
-      "One linked JSON-LD graph, templated meta descriptions, one route-owned H1 per page, and a listing map that loads only near the viewport.",
+      "One linked JSON-LD graph, templated meta descriptions, one H1 per page, and a listing map that loads near the viewport.",
     ],
     technologies: ["Next.js", "React", "TypeScript"],
     liveUrl: "https://chozi.com",
@@ -90,35 +168,20 @@ export const projects: Project[] = [
   },
 
   {
-    id: "matchguarantee",
-    title: "Match Guarantee",
+    id: "marryly",
+    title: "MarrylyMatch",
     type: "Client",
-    description: "Lead-capture funnels on Astro and Cloudflare",
+    description: "Intake fields for a matchmaking app",
     longDescription: [
-      "Replaced a WordPress booking page with [Astro](https://astro.build) funnels on Cloudflare: every step saves to D1 and syncs to GoHighLevel.",
-      "A/B-tested consultation funnels, an assessment engine and three calculators, with UTM and first-touch attribution on every lead.",
+      "Ported the Match Guarantee intake fields (phone, country, calendar slot and choice fields) into the Marryly app.",
+      "Fixed country-code parsing so a typed + or 00 reads as the start of a country code.",
     ],
-    technologies: ["Astro", "Cloudflare", "D1", "TypeScript"],
-    liveUrl: "https://matchguarantee.com",
+    technologies: ["React Router", "TypeScript"],
+    liveUrl: "https://marrylymatch.com",
     featured: true,
     year: 2026,
-    imageUrl: "/projects/matchguarantee.svg",
-  },
-
-  {
-    id: "yield",
-    title: "Yield",
-    type: "Client",
-    description: "",
-    // No link and nothing written up yet, so there is nothing for a modal to
-    // show. Rendered as a plain plate until there is.
-    interactive: false,
-    technologies: ["React", "TypeScript", "Prisma"],
-    liveUrl: "",
-    featured: true,
-    year: 2026,
-    imageUrl: "/projects/yield.svg",
-    iconSize: "compact",
+    imageUrl: "/projects/marryly.svg",
+    iconSize: "large",
   },
 
   {
@@ -138,19 +201,22 @@ export const projects: Project[] = [
   },
 
   {
-    id: "slavicmeet",
-    title: "slavicmeet",
+    id: "yield",
+    title: "Yield",
     type: "Client",
-    description: "Landing page, 85 Lighthouse performance",
+    description: "Dark mode and faster queries for a Remix app",
     longDescription: [
-      "Owned the landing page end to end.",
-      "Holds a Lighthouse performance score of 85.",
+      "Built dark mode from design tokens across tables, dialogs, sidebars and badges, then rolled it through every surface of the app.",
+      "Indexed Prisma queries and cached lists, cutting lookups from 5–10 s to 100–200 ms.",
     ],
-    technologies: ["Astro", "Tailwind", "Cloudflare"],
-    liveUrl: "https://slavicmeet.app",
+    technologies: ["React", "Remix", "Prisma"],
     featured: true,
     year: 2026,
-    imageUrl: "/projects/smeet-seo.svg",
+    imageUrl: "/projects/yield.svg",
     iconSize: "compact",
   },
 ];
+
+/** Every project the site lists: an entry with `featured: false` stays in
+    the data and appears nowhere. */
+export const projects = allProjects.filter((project) => project.featured !== false);

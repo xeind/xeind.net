@@ -1,7 +1,8 @@
 import clsx from "clsx";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { PROJECT_LOGO_URLS } from "@/lib/data/project-logo-urls";
+import marrylyCouple from "@/assets/projects/marryly-couple.svg";
 
 type ResolvedTheme = "light" | "dark" | "nightingale" | "blueprint";
 
@@ -13,19 +14,13 @@ declare global {
 
 const THEMES: readonly ResolvedTheme[] = ["light", "dark", "nightingale", "blueprint"];
 const EXTERNAL_LOGOS = {
-  filipinameet: { file: "fmeet-seo", width: 54, height: 48 },
   slavicmeet: { file: "smeet-seo", width: 392.9, height: 225.3 },
-  nightingale: { file: "nightingale", width: 371.62, height: 300.03 },
 } as const;
 
 function getExternalLogo(projectId: string) {
   switch (projectId) {
-    case "filipinameet":
-      return EXTERNAL_LOGOS.filipinameet;
     case "slavicmeet":
       return EXTERNAL_LOGOS.slavicmeet;
-    case "nightingale":
-      return EXTERNAL_LOGOS.nightingale;
     default:
       return undefined;
   }
@@ -59,142 +54,6 @@ interface ProjectLogoProps {
   theme: ResolvedTheme;
   className?: string;
   alt: string;
-}
-
-const ATAX_X = [3, 13, 23, 33, 43] as const;
-const ATAX_Y = [0, 10, 20, 30, 40] as const;
-const ATAX_COORDS = (() => {
-  const coords: Array<{ x: number; y: number }> = [];
-
-  for (const y of ATAX_Y) {
-    for (const x of ATAX_X) {
-      coords.push({ x, y });
-    }
-  }
-
-  return coords;
-})();
-// Tile depth comes from the shared logo ladder, not from opacity: each tile
-// names a solid tone that already accounts for the tile background, so these
-// match the hexes baked into the file-based logos exactly.
-const ATAX_TILE_TONE = [
-  "55",
-  "75",
-  "75",
-  "75",
-  "55",
-  "55",
-  "35",
-  "35",
-  "35",
-  "55",
-  "55",
-  "55",
-  "100",
-  "55",
-  "55",
-  "55",
-  "35",
-  "35",
-  "35",
-  "55",
-  "75",
-  "35",
-  "35",
-  "35",
-  "75",
-] as const;
-const DEFAULT_ATAX_PRIMARY_ORDER = Array.from({ length: ATAX_COORDS.length }, (_, i) => i);
-const DEFAULT_ATAX_SECONDARY_ORDER = [0, 4, 6, 8, 12, 16, 18, 20, 24];
-let lastAtaxFrame = {
-  primaryOrder: DEFAULT_ATAX_PRIMARY_ORDER,
-  secondaryOrder: DEFAULT_ATAX_SECONDARY_ORDER,
-};
-
-// ATAX colors resolve via --logo-* CSS variables (global.css) so the SVG
-// markup is identical across themes — theme-dependent attributes here would
-// desync from SSR output (hydration never patches attribute mismatches).
-
-function shuffleIndices(length: number) {
-  const arr = Array.from({ length }, (_, i) => i);
-  for (let i = arr.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function AtaxLogo({
-  className,
-  alt,
-  reducedMotion,
-}: {
-  className?: string;
-  alt: string;
-  reducedMotion: boolean;
-}) {
-  const [primaryOrder, setPrimaryOrder] = useState<number[]>(() => lastAtaxFrame.primaryOrder);
-  const [secondaryOrder, setSecondaryOrder] = useState<number[]>(
-    () => lastAtaxFrame.secondaryOrder,
-  );
-
-  // Reduced motion holds the tiles on whatever frame is showing. The CSS
-  // clamp in global.css cannot reach this: it is a timer, not a transition.
-  useEffect(() => {
-    if (reducedMotion) return;
-    const timer = window.setInterval(() => {
-      const shuffled = shuffleIndices(ATAX_COORDS.length);
-      const nextSecondaryOrder = shuffled.slice(0, 9);
-      lastAtaxFrame = {
-        primaryOrder: shuffled,
-        secondaryOrder: nextSecondaryOrder,
-      };
-      setPrimaryOrder(shuffled);
-      setSecondaryOrder(nextSecondaryOrder);
-    }, 500);
-
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
-
-  return (
-    <span
-      role="img"
-      aria-label={alt}
-      className={clsx("inline-flex items-center justify-center select-none", className)}
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 54 48"
-        className="h-full w-auto max-w-full"
-      >
-        <g>
-          {ATAX_TILE_TONE.map((tone, i) => {
-            const coord = ATAX_COORDS[primaryOrder[i]];
-            return (
-              <rect
-                key={`a-${i}`}
-                x={coord.x}
-                y={coord.y}
-                width="8"
-                height="8"
-                fill={`var(--logo-ink-${tone})`}
-              />
-            );
-          })}
-        </g>
-        {/* The second layer shuffles on its own cadence, which is what makes the
-            grid shimmer. It used the accent, which in Nightingale is a gold and
-            read as brown boxes among cream ones; on the ink ladder's top tone it
-            still separates from the layer beneath without a second hue. */}
-        <g fill="var(--logo-ink-100)">
-          {secondaryOrder.map((coordIdx, i) => {
-            const coord = ATAX_COORDS[coordIdx];
-            return <rect key={`b-${i}`} x={coord.x} y={coord.y} width="8" height="8" />;
-          })}
-        </g>
-      </svg>
-    </span>
-  );
 }
 
 const PIONEER_P_BODY =
@@ -288,6 +147,83 @@ function VallowLogo({ className, alt }: { className?: string; alt: string }) {
   );
 }
 
+// Geometry from src/assets/projects/fmeet-seo-*.svg. Those four files held
+// these paths with each theme's tones baked in as hex and were swapped by
+// theme as <img> sources; after a theme switch the swap could miss, and the
+// dark file stayed on in Kozo, a pale heart on a pale plate. Drawn inline it
+// rides the ink ladder like the rest: the tones Manila and Blueprint used,
+// full ink with the third path one step down.
+const FILIPINAMEET_PATHS = [
+  {
+    d: "M19.4817 8.18434C19.4817 7.12829 19.9438 5.87424 20.3398 5.21421C21.0658 3.89415 21.6598 3.56414 21.9898 3.10211C21.5278 3.03611 21.0658 2.7061 20.5378 2.50809C20.0098 2.31008 19.6797 2.17807 19.0857 2.04607C15.0595 0.858016 10.5713 1.58405 7.13919 3.89415C6.74317 4.15816 6.47916 4.35617 6.08315 4.68618C5.42312 5.21421 4.63108 5.94024 4.10306 6.53427C0.604906 10.8905 -0.517143 15.9727 1.00092 21.3189C2.32098 25.9391 5.81913 29.2393 9.05328 32.4734L11.0334 34.3215C11.2314 34.5855 11.2974 34.5855 11.5614 34.7835C11.8914 35.0475 12.7494 35.9716 13.0795 36.0376C13.0795 34.7835 13.0795 33.5955 13.0134 32.4734C12.8814 31.3514 12.3534 28.8432 12.8814 27.6552C12.1554 27.1272 11.3634 26.4011 10.7033 25.7411C10.5713 25.6091 10.4393 25.5431 10.3073 25.4111C10.2413 25.2791 10.1753 25.2131 10.0433 25.0811C7.86522 22.771 6.80918 20.8569 6.47916 17.7548C6.41316 17.4247 6.47916 17.4907 6.21515 17.2927C6.08315 17.2267 6.01714 17.1607 5.88514 17.0287C5.55512 16.7647 5.42312 16.6987 5.1591 16.3687C4.82909 16.0387 3.97105 15.3787 3.97105 14.9826C4.16906 14.9166 4.43307 14.6526 4.69708 14.5206C7.2712 12.9365 6.54517 14.2566 7.2712 12.4745C7.60121 11.6165 8.45925 10.4284 9.11928 9.76841C11.4294 7.3923 15.5876 6.53427 18.7557 7.85432C19.0197 8.05233 19.1517 8.11833 19.4817 8.18434Z",
+    tone: "100",
+  },
+  {
+    d: "M32.2207 3.23414C32.4847 3.56415 33.2107 4.15818 33.8048 5.28023C34.4648 6.60029 34.3988 7.12831 34.6628 8.18436L36.3129 7.59033C37.5669 7.26032 38.161 7.26032 39.415 7.26032C40.8671 7.26032 42.0551 7.78834 43.0452 8.31636C44.4312 8.97639 45.8173 10.4285 46.4773 11.8145C47.1374 13.0686 47.0053 13.4646 47.5334 13.6626C48.3254 13.9266 49.7775 14.5206 50.1735 15.1807C49.9755 15.5107 48.6554 16.7647 48.1934 17.0947C47.7314 17.4248 47.7314 17.3588 47.6654 17.9528C47.5994 18.7448 47.4014 19.4048 47.2034 20.1309C46.8073 21.1869 46.8733 20.9889 46.3453 21.979C45.6853 23.431 44.5632 24.6191 43.5072 25.7411C43.0452 26.1371 41.5271 27.4572 41.2631 27.5892C41.2631 28.0512 41.3951 28.5132 41.3951 29.7013C41.3951 31.1534 40.9991 32.7374 40.9991 35.4435C40.9991 35.7736 41.0651 35.7736 41.0651 36.0376C41.2631 35.9056 41.3951 35.8396 41.5931 35.7076L45.2233 32.3414C45.8833 31.6154 47.0714 30.4933 47.6654 29.8333C47.7974 29.6353 47.9294 29.5033 48.1274 29.3053C48.5234 28.9753 48.7214 28.6452 49.1174 28.2492C49.2494 28.1172 49.3155 27.9192 49.5135 27.7872C49.6455 27.5892 49.7775 27.3912 49.9095 27.1932C52.4836 23.959 53.7376 20.5929 53.7376 16.3027C53.7376 10.6265 50.0415 5.34623 45.3553 2.97013C41.7251 1.12205 37.3689 0.990042 33.4748 2.50811C33.0787 2.70612 32.4187 2.90413 32.2207 3.23414Z",
+    tone: "100",
+  },
+  {
+    d: "M16.1816 38.8756C16.3136 39.1396 16.5777 39.2717 16.8417 39.4697C18.6237 41.1857 25.29 46.466 27.0061 47.654L29.9102 45.5419C30.3723 45.1459 30.7683 44.8159 31.2963 44.4859C31.7583 44.0899 32.1543 43.7598 32.6164 43.3638C33.0784 43.0338 33.4744 42.7038 34.0024 42.3078C34.4644 41.9118 34.8605 41.5818 35.3225 41.1857L36.6425 40.0637C37.0386 39.7337 37.6326 39.2717 37.8966 38.8756C35.7845 37.7536 33.7384 37.9516 31.4943 37.2916C31.0983 37.1596 31.1643 37.1596 30.9003 37.3576L29.2502 38.7436C28.8542 39.0076 28.5242 39.2717 28.1282 39.6017L27.0061 40.3937C26.2801 39.8657 25.8841 39.5357 25.356 39.0736L23.706 37.7536C22.9139 37.1596 23.1779 37.0936 22.5179 37.2916C20.2078 37.9516 18.2937 37.7536 16.1816 38.8756Z",
+    tone: "75",
+  },
+  {
+    d: "M20.3401 29.4373C20.4061 29.1733 21.2642 27.9852 21.5282 27.5892C21.5942 27.3252 22.1882 26.4012 22.9802 25.4111C23.9703 24.1571 25.1583 22.771 25.5543 22.573C25.4223 23.497 21.1322 28.5792 20.3401 29.4373ZM26.7424 11.2865V15.3127C26.7424 16.8307 27.0064 17.9528 27.0064 19.4708C27.4024 14.9827 27.4024 10.9565 27.1384 6.46828H27.0064C27.0064 8.25036 26.7424 9.57042 26.7424 11.2865ZM33.8047 29.5033C33.4747 29.5693 28.3265 22.903 28.4585 22.507C28.7225 22.639 31.0326 25.2791 31.3626 25.7411C31.6926 26.2031 33.7387 29.2393 33.8047 29.5033ZM24.8943 19.6689C24.6303 19.6689 24.4983 19.6029 24.3003 19.5369L19.8781 18.4808L15.8519 16.9627C16.3139 16.9627 18.228 17.2928 20.1421 17.8208C22.3202 18.4808 24.4983 19.4048 24.8943 19.6689ZM29.2505 19.6689C29.3165 19.6029 29.2505 19.6689 29.3825 19.6029C29.4485 19.6029 29.5145 19.5369 29.5145 19.5369L31.4286 18.8108C33.4087 17.9528 35.1248 17.6228 37.3689 17.0947C37.6989 17.0287 38.1609 16.8967 38.5569 16.8967C38.3589 17.0287 34.8608 18.3488 34.4647 18.4808C33.1447 18.8768 31.6926 19.0088 30.3726 19.4048C29.9765 19.4708 29.5805 19.6689 29.2505 19.6689ZM27.0064 0C26.6104 1.78208 25.6204 2.83812 24.7623 3.96017C24.5643 4.15818 24.4983 4.22418 24.3663 4.42219L23.5083 5.34623C23.3103 5.54424 23.1782 5.67625 23.0462 5.80825C22.8482 6.00626 22.7822 6.13827 22.6502 6.33628C20.8021 8.77838 22.1222 11.8805 23.3763 14.3886L25.2903 17.7548C25.4883 18.0188 25.8844 18.6128 25.9504 18.8108L24.8943 17.6888C24.6303 17.3588 24.2343 17.0287 23.9043 16.6987L22.9142 15.6427C22.1222 14.7846 20.6041 13.5306 19.6141 12.8706C17.436 11.4185 16.0499 11.2865 13.8718 12.5405C12.6838 13.2666 11.2317 14.2566 9.97767 14.7186C9.38364 14.9167 8.12959 15.4447 7.60156 15.4447C7.66757 15.7087 7.60156 15.5767 7.79957 15.7087C8.4596 16.3687 9.31764 16.6327 10.9017 18.6788C11.8918 19.9989 12.6178 21.4509 13.9378 22.045C16.3139 23.101 21.1322 21.913 23.8383 21.3849C24.1683 21.3189 24.8283 21.1209 25.1583 21.1209L24.7623 21.3189C22.7162 22.177 21.3302 22.705 19.2841 23.827C17.832 24.6191 15.3239 26.2031 15.3239 28.3152C15.3239 31.5494 16.1819 32.2094 15.3899 35.9056C15.3239 36.2356 15.2579 36.4336 15.2579 36.7636C15.9839 36.2356 16.512 35.9056 17.37 35.5756C20.6701 34.3215 22.7162 35.3115 24.4983 32.9354C25.3563 31.8134 25.8844 29.8333 26.2804 28.1832C26.5444 27.2592 27.0064 23.563 27.0064 22.507H27.1384C27.1384 25.3451 27.9965 30.6253 29.6465 32.9354C30.7686 34.5855 32.0226 34.5855 34.2007 34.9155C36.3788 35.3115 37.1709 35.6416 38.8209 36.7636C38.6889 35.0475 38.4249 35.7736 38.4249 32.6054C38.4249 28.6453 40.669 27.3252 34.7948 23.827C33.4747 23.035 31.0326 21.979 29.5145 21.3849C29.1845 21.2529 29.0525 21.2529 28.7885 21.0549C29.2505 21.0549 29.7785 21.2529 30.1746 21.3849L34.2007 22.177C35.9168 22.441 38.4909 22.705 40.075 22.111C40.933 21.7149 41.329 21.2529 41.8571 20.5929C42.6491 19.6029 43.1111 18.7448 44.2992 17.3588C44.6292 17.0287 46.1473 15.7087 46.5433 15.6427C46.3453 15.3787 45.7512 15.2467 45.3552 15.1807C42.3191 14.3226 39.679 11.6825 37.8309 11.6825C36.0488 11.6825 34.5307 12.7386 33.2767 13.7286C31.8906 14.9167 30.9006 15.8407 29.7125 17.2268L28.1945 18.8108C28.2605 18.5468 28.4585 18.4148 28.5245 18.2168C29.3825 16.8967 29.9765 15.9067 30.7026 14.4546C31.3626 13.2006 32.3526 11.0225 32.3526 9.2404C32.3526 6.46828 30.9666 6.07227 29.7125 4.35619C29.3825 4.02618 29.1845 3.82817 28.8545 3.43215C27.4684 1.65007 27.3364 0.46202 27.0064 0Z",
+    tone: "100",
+  },
+] as const;
+
+function FilipinaMeetLogo({ className, alt }: { className?: string; alt: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={alt}
+      className={clsx("inline-flex items-center justify-center select-none", className)}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 54 48"
+        className="h-full w-auto max-w-full"
+      >
+        {FILIPINAMEET_PATHS.map(({ d, tone }) => (
+          <path
+            key={d.slice(0, 16)}
+            d={d}
+            fillRule="evenodd"
+            clipRule="evenodd"
+            fill={`var(--logo-ink-${tone})`}
+          />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
+// Geometry from src/assets/projects/nightingale-*.svg. Those four files held
+// this one path, each filled with its theme's --logo-ink-100 as a hex, and
+// were swapped by theme as <img> sources. After a theme switch the swap could
+// miss (the dark file stayed on in Kozo, a pale bird on a pale plate), so the
+// mark is drawn inline and rides the ink ladder like the rest.
+const NIGHTINGALE_PATH =
+  "M352.29,48.05c-23.04,25.47-60.66,56.79-77.38,85.72-3.85,6.66-4.66,6.92,2.05,10.89,7.39,4.39,36.8,14.92,39.74,19.06.46.65,1.01,1.02.36,1.86-1.79,3.56-19.97,8.09-24.5,9.35-12.23,3.39-29.39,5.13-40.25,8.98-6.25,2.22-19.66,19.45-24.55,25.41-14.82,18.06-31.04,39.58-43.66,59.19-2.04,3.16-9.52,13.48-7.12,16.53,2.5,3.17,24.39,2.94,22.11,14.26-2.38-.53-3.19-2.45-5.66-3.52-9.64-4.14-34.2-2.82-44.45.06-4.1,1.15-6.93,3.23-10.86,4.19-1.51-7.73,4.49-8.31,8.81-12.48-3.25-.14-6.64.73-9.71,1.67-4.77,1.48-8.47,4.58-13.06,5.67-1.82-11.27,14.8-14.24,23.14-14.68,6.96-.37,13.16,2.26,19.42-1.9,5.67-3.77,13.77-21.22,16.84-27.97,3.44-7.57,9.14-17.21,6.75-25.46-2.63-4.45-26.15-3.07-30.93-.92-7.25,3.26-27.28,25-33.4,31.98-1.88,2.15-7.79,8.65-6.91,11.3.84,2.53,18.96,2.5,17.57,10.75-5.37-.96-10.23-3.2-15.8-3.66-12.55-1.02-26.51.29-37.83,5.87l.7-4.08,7.38-6.2c-3.28-1.29-18.8,6.16-19.83,5.13-.55-2.85,1.75-4.59,3.73-6.17,11.43-9.15,28.88.17,40.71-10.73,4.35-4.01,22.23-29.28,22.99-34.34.8-5.4-2.1-6.58-6.22-8.87-5.25-2.92-11.67-4.8-17.15-7.83-26.3-14.51-38.65-37.76-49.02-64.85-6.05-15.79-10.18-38.65-24.63-48.84-12.19-8.59-28.44-7.06-41.67-12.69.04-.96,10.97-6.31,12.72-7.11,7.69-3.5,16.27-5.27,23.55-8.78,5.98-2.88,11.68-7.75,17.59-11.05,28.29-15.82,59.03-16.84,81.69,8.93,5.59,6.35,11.38,19.64,18.22,22.92,8.14,3.91,27.53,6.78,37.1,8.45,24.72,4.3,31.13,8.09,52.23-7.56,28.5-21.14,51.4-49.33,77.94-72.67,8.57-7.53,19.46-15.92,31.8-13.41,3.02.61,4.84,3.89,6.81,4.24,3.76.68,8.04-2.91,10.8,3.14,5.6,12.32-10.32,31.55-18.16,40.22Z";
+
+function NightingaleLogo({ className, alt }: { className?: string; alt: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={alt}
+      className={clsx("inline-flex items-center justify-center select-none", className)}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 371.62 300.03"
+        className="h-full w-auto max-w-full"
+      >
+        <path d={NIGHTINGALE_PATH} fill="var(--logo-ink-100)" />
+      </svg>
+    </span>
+  );
+}
+
 function YieldLogo({ className, alt }: { className?: string; alt: string }) {
   return (
     <span
@@ -369,6 +305,241 @@ function MatchGuaranteeLogo({ className, alt }: { className?: string; alt: strin
   );
 }
 
+// Geometry from rex-fingers/assets/logo-claw-black.svg: the arm and its two
+// claws, with the viewBox cropped to their bounds.
+const REX_FINGERS_PATHS = [
+  "m51.76 4.84c0.13-0.15 0.02-0.27-0.07-0.34-0.77-0.67-2.13-0.76-3.28-0.28-2.06 0.95-3.74 1.36-5.55 1.29-1.29-0.05-2.58-0.2-3.74 0.02-1.88 0.37-3.92 1.41-5.65 2.46-1.68 1.03-3.24 1.78-4.79 1.86-2.35 0.09-4.21 1-5.42 2.74-1.37 1.92-1.72 4.18-1.31 6.5 0.25 1.36 0.37 2.45 0.22 3.73-0.49 4.68-3.12 12.61-4.85 16.51-0.6 1.43-0.56 3.05-0.12 4.46 0.44 1.35 0.57 2.71 0.55 4.13-0.04 4.58-1.73 9.78-3.48 13.17-1.4 2.19-2.14 4.64-2.15 6.88-0.01 1.84 0.43 3.31 1.58 4.27 3.02 2.45 11 3.95 15.5 3.89 2.04-0.02 3.7-0.37 4.64-1.48 1.11-1.27 1.26-3.13 0.91-4.81-0.33-1.33-0.78-2.53-0.72-3.71 0.05-1.21 0.48-2.36 0.87-3.45 0.61-1.66 0.5-3.26-0.15-4.85-1.18-2.74-1.32-6.28-0.93-9.36 0.12-1.09 0.57-1.9 1.08-2.69 0.48-0.73 0.82-1.53 0.92-2.36 0.13-1.17 0.75-2.34 1.65-3.03 0.75-0.55 1.78-0.67 2.67-0.54 1.02 0.16 2.04 0.1 2.96-0.11 1.05-0.27 1.95-0.39 2.88-0.13 1.64 0.48 3.4 0.4 4.32-0.48 0.12-0.12 0.05-0.36-0.02-0.55-0.58-1.5-1.5-3.13-1.85-4.66-0.4-2.07 0.29-3.96 1.49-5.31 0.14-0.16 0.03-0.31-0.09-0.4-0.79-0.61-1.99-0.64-3.06-0.28-2.03 0.77-3.59 0.96-5.51 0.69-1.51-0.26-2.79-0.27-3.98 0.14-1.34 0.44-2.57 1.39-3.69 2.18-1 0.72-2.07 1.26-2.71 1.25 0.19-0.91 1.99-2.3 3-3.37 0.87-1.01 1.08-2.46 0.91-3.79-0.22-1.32 0.06-2.33 1.07-3.08 1.41-1.05 2.61-2.26 3.15-3.56 0.24-0.42 1.07-0.48 1.71-0.42 1.2 0.16 2.39-0.03 3.46-0.38 1.01-0.36 1.94-0.44 2.95-0.27 2.02 0.42 3.98 0.19 5.16-0.94 0.18-0.17 0.18-0.42 0.07-0.66-0.69-1.48-1.61-3.14-2.08-4.7-0.64-2.43 0.07-4.54 1.48-6.18z",
+  "m53.97 5.3c-1.46 0.6-2.35 2.38-2.26 4.22 0.05 1.63 1.35 4.02 2.08 5.19 0.31 0.46 0.69 0.56 1.12 0.38 1.32-0.64 2.78-0.84 4.2-0.72 3.04 0.32 5.8 2.02 7.12 4.32 0.33 0.56 0.98 0.57 1.27 0.01 0.4-0.85 0.47-2.06 0.35-3.12-0.74-6.72-8.62-10.9-13.88-10.28z",
+  "m52.14 29.13c-1.55 0.47-2.39 2.39-2.24 4.01 0.09 1.37 1.22 3.65 1.85 4.61 0.29 0.43 0.68 0.53 1.1 0.4 0.97-0.38 2.06-0.43 3.06-0.29 2.65 0.39 5.22 2.02 6.27 4.1 0.34 0.61 0.97 0.58 1.26 0 0.38-0.79 0.4-1.91 0.31-2.87-0.68-6.59-7.63-10.18-11.61-9.96z",
+] as const;
+
+function RexFingersLogo({ className, alt }: { className?: string; alt: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={alt}
+      className={clsx("inline-flex items-center justify-center select-none", className)}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="10 3 59 73"
+        className="h-full w-auto max-w-full"
+      >
+        {REX_FINGERS_PATHS.map((d) => (
+          <path key={d.slice(0, 12)} d={d} fill="var(--logo-ink-100)" />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
+// Drawn with the logo-design skill (concept "Triggered tag"): the hint tag
+// Tockpad draws over an element, in the state it takes on a match. Body
+// radius and tail follow tockpad/src/overlay/tag_geometry.rs, in the body
+// frame of tockpad.com/brand/assets/tag-mark.svg. The letters are "TP" in
+// Inter Bold (public/fonts), outlined at that file's cap height, 8.74, and
+// centred on the tag. The match in tockpad/themes/flat.toml is a raised gold
+// button, lighter at the top than the bottom, inside a deeper hairline, with
+// black letters. Here it is the logo ink, lighter at the top and mixed
+// toward the plate at the deep end, so it sits in the same ink as every
+// other mark; Nightingale's gold made it the one gold mark in a cream row.
+// Kozo's ink is near black, so its lighter stop is the mixed one and the
+// deep end is the ink itself. The house gradient, tertiary over secondary,
+// was tried first: two greys in Kozo read as a disabled button, and gold
+// into salmon in Nightingale read as peach. The letters are cut out so the
+// plate stands in for the black.
+const TOCKPAD_MATCH_STOPS = clsx(
+  "[--match-top:color-mix(in_srgb,var(--logo-ink-100)_80%,var(--color-muted))]",
+  "[--match-bottom:var(--logo-ink-100)]",
+  "[[data-theme=dark]_&]:[--match-top:var(--logo-ink-100)]",
+  "[[data-theme=dark]_&]:[--match-bottom:color-mix(in_srgb,var(--logo-ink-100)_76%,var(--color-muted))]",
+  "[[data-theme=blueprint]_&]:[--match-top:var(--logo-ink-100)]",
+  "[[data-theme=blueprint]_&]:[--match-bottom:color-mix(in_srgb,var(--logo-ink-100)_76%,var(--color-muted))]",
+  "[[data-theme=nightingale]_&]:[--match-top:var(--logo-ink-100)]",
+  "[[data-theme=nightingale]_&]:[--match-bottom:color-mix(in_srgb,var(--logo-ink-100)_76%,var(--color-muted))]",
+);
+const TOCKPAD_BODY_PATH =
+  "M5.5 0.5H29.152A5 5 0 0 1 34.152 5.5V16.5A5 5 0 0 1 29.152 21.5H25.826Q19.526 21.5 18.376 25.6Q17.326 27.4 16.276 25.6Q15.126 21.5 8.826 21.5H5.5A5 5 0 0 1 0.5 16.5V5.5A5 5 0 0 1 5.5 0.5Z";
+const TOCKPAD_LETTERS_PATH =
+  "M9.87 8.11V6.63H17.01V8.11H14.34V15.37H12.55V8.11ZM18.24 15.37V6.63H21.65Q23.11 6.63 23.95 7.45Q24.78 8.26 24.78 9.58Q24.78 10.9 23.94 11.71Q23.09 12.51 21.61 12.51H20.03V15.37ZM20.03 11.07H21.32Q22.12 11.07 22.52 10.67Q22.93 10.27 22.93 9.58Q22.93 8.9 22.52 8.5Q22.12 8.11 21.32 8.11H20.03Z";
+
+function TockpadLogo({ className, alt }: { className?: string; alt: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={alt}
+      className={clsx("inline-flex items-center justify-center select-none", className)}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 34.652 27.6"
+        className={clsx("h-full w-auto max-w-full", TOCKPAD_MATCH_STOPS)}
+      >
+        <defs>
+          <linearGradient
+            id="tockpad-match"
+            x1="0"
+            y1="0.5"
+            x2="0"
+            y2="21.5"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0" stopColor="var(--match-top)" />
+            <stop offset="1" stopColor="var(--match-bottom)" />
+          </linearGradient>
+        </defs>
+        <path
+          d={`${TOCKPAD_BODY_PATH} ${TOCKPAD_LETTERS_PATH}`}
+          fill="url(#tockpad-match)"
+          fillRule="evenodd"
+        />
+        <path d={TOCKPAD_BODY_PATH} fill="none" stroke="var(--match-bottom)" strokeWidth="1" />
+      </svg>
+    </span>
+  );
+}
+
+// Geometry from ai-job-search/gui/client/components/logo.tsx: a crown of three
+// diamonds over a flared stem, an "i". The two back diamonds are cut by a
+// band around the front one. The source cuts it with a white/black mask; an
+// even-odd clip path cuts the same hole without naming a colour.
+const INOBRA_CROWN_CUT_PATH =
+  "M-100 -100H132V132H-100Z M14.38 2.81H17.61A2.17 2.17 0 0 1 19.78 4.98V8.21A2.17 2.17 0 0 1 17.61 10.38H14.38A2.17 2.17 0 0 1 12.21 8.21V4.98A2.17 2.17 0 0 1 14.38 2.81Z";
+const INOBRA_STEM_PATH =
+  "M13.96 13.36 L15.24 14.64 A1.07 1.07 0 0 0 16.76 14.64 L18.04 13.36 A0.45 0.45 0 0 1 18.81 13.66 Q19.15 22.06 20.62 26.43 A1.07 1.07 0 0 1 19.56 28 L12.44 28 A1.07 1.07 0 0 1 11.38 26.43 Q12.85 22.06 13.19 13.66 A0.45 0.45 0 0 1 13.96 13.36 Z";
+
+function InobraLogo({ className, alt }: { className?: string; alt: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={alt}
+      className={clsx("inline-flex items-center justify-center select-none", className)}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="8 2.5 16 25.6"
+        className="h-full w-auto max-w-full"
+      >
+        <defs>
+          <clipPath id="inobra-crown-cut">
+            <path d={INOBRA_CROWN_CUT_PATH} clipRule="evenodd" transform="rotate(45 16 6.6)" />
+          </clipPath>
+        </defs>
+        <g fill="var(--logo-ink-100)">
+          <g clipPath="url(#inobra-crown-cut)">
+            <rect
+              x="8.98"
+              y="5.28"
+              width="4.24"
+              height="4.24"
+              rx="0.85"
+              transform="rotate(45 11.1 7.4)"
+            />
+            <rect
+              x="18.78"
+              y="5.28"
+              width="4.24"
+              height="4.24"
+              rx="0.85"
+              transform="rotate(45 20.9 7.4)"
+            />
+          </g>
+          <rect
+            x="13.31"
+            y="3.91"
+            width="5.37"
+            height="5.37"
+            rx="1.07"
+            transform="rotate(45 16 6.6)"
+          />
+          <path d={INOBRA_STEM_PATH} />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
+// pi's own mark, from pi.dev/favicon.svg: three blocks on a 560 grid. The
+// source flips #111111 and #f6f6f6 on the system scheme; here it rides the
+// ink ladder like the rest.
+const PI_EXTENSIONS_PATH =
+  "M420 280H280V140H0V0H420V280Z M560 560H420V280H560V560Z M140 560H0V140H140V280H280V420H140V560Z";
+
+function PiExtensionsLogo({ className, alt }: { className?: string; alt: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={alt}
+      className={clsx("inline-flex items-center justify-center select-none", className)}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 560 560"
+        className="h-full w-auto max-w-full"
+      >
+        <path d={PI_EXTENSIONS_PATH} fill="var(--logo-ink-100)" />
+      </svg>
+    </span>
+  );
+}
+
+// Drawn for this site with the logo-design skill: a hexagonal C of five
+// mirror panes, each pushed 6 units out from the centre, solid above its
+// horizontal centre line and kaleidoscope triangles below it. Each pane is
+// cut into 4 rows of triangles; the ring is rows 2 and 3, and below the
+// line only their outward-pointing triangles are inked. The broken half is
+// what sets it apart from the many plain hexagonal C marks an image search
+// turned up. Tried and dropped: triangle mosaics, a star-holed C, fades
+// along the C and a camera-iris cut (busy, unfinished or a camera cliche at
+// plate size).
+const CALEIDO_PATH =
+  "M224.53 68.8 L131 14.8 L131 68.8 L177.77 95.8Z M31.47 68.8 L78.23 95.8 L125 68.8 L125 14.8Z M28.47 128 L75.23 128 L75.23 101 L28.47 74Z M131 187.2 L154.38 200.7 L131 214.2Z M154.38 173.7 L177.77 187.2 L154.38 200.7Z M177.77 160.2 L201.15 173.7 L177.77 187.2Z M131 214.2 L154.38 227.7 L131 241.2Z M154.38 200.7 L177.77 214.2 L154.38 227.7Z M177.77 187.2 L201.15 200.7 L177.77 214.2Z M201.15 173.7 L224.53 187.2 L201.15 200.7Z M78.23 160.2 L78.23 187.2 L54.85 173.7Z M101.62 173.7 L101.62 200.7 L78.23 187.2Z M125 187.2 L125 214.2 L101.62 200.7Z M54.85 173.7 L54.85 200.7 L31.47 187.2Z M78.23 187.2 L78.23 214.2 L54.85 200.7Z M101.62 200.7 L101.62 227.7 L78.23 214.2Z M125 214.2 L125 241.2 L101.62 227.7Z M75.23 155 L51.85 168.5 L51.85 141.5Z M51.85 141.5 L28.47 155 L28.47 128Z M51.85 168.5 L28.47 182 L28.47 155Z";
+
+function CaleidoLogo({ className, alt }: { className?: string; alt: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={alt}
+      className={clsx("inline-flex items-center justify-center select-none", className)}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="28 14 197 228"
+        className="h-full w-auto max-w-full"
+      >
+        <path d={CALEIDO_PATH} fill="var(--logo-ink-100)" />
+      </svg>
+    </span>
+  );
+}
+
+// Marryly's couple drawing, traced from their raster logo (no vector exists).
+// The trace is 25KB of path data, so it stays out of the island bundle: the
+// file is a mask, loaded through the asset pipeline, and the ink shows
+// through it, as ui/InlineIcon does for icons.
+function MarrylyLogo({ className, alt }: { className?: string; alt: string }) {
+  const mask = `url('${marrylyCouple.src}')`;
+  return (
+    <span
+      role="img"
+      aria-label={alt}
+      className={clsx("inline-block select-none", className)}
+      style={{
+        aspectRatio: `${marrylyCouple.width} / ${marrylyCouple.height}`,
+        backgroundColor: "var(--logo-ink-100)",
+        maskImage: mask,
+        WebkitMaskImage: mask,
+        maskRepeat: "no-repeat",
+        WebkitMaskRepeat: "no-repeat",
+        maskSize: "contain",
+        WebkitMaskSize: "contain",
+        maskPosition: "center",
+        WebkitMaskPosition: "center",
+      }}
+    />
+  );
+}
+
 export default function ProjectLogo({ projectId, theme, className, alt }: ProjectLogoProps) {
   const reducedMotion = useReducedMotion();
   const externalLogo = getExternalLogo(projectId);
@@ -393,15 +564,19 @@ export default function ProjectLogo({ projectId, theme, className, alt }: Projec
     };
   }, [externalLogoSrc, theme]);
 
-  if (projectId === "atax") {
-    return <AtaxLogo className={className} alt={alt} reducedMotion={reducedMotion} />;
-  }
-
   if (projectId === "pioneerdev-ai") {
     const colors = PIONEER_THEME[theme];
     return (
       <PioneerLogo colors={colors} alt={alt} className={className} reducedMotion={reducedMotion} />
     );
+  }
+
+  if (projectId === "filipinameet") {
+    return <FilipinaMeetLogo className={className} alt={alt} />;
+  }
+
+  if (projectId === "nightingale") {
+    return <NightingaleLogo className={className} alt={alt} />;
   }
 
   if (projectId === "vallow") {
@@ -418,6 +593,30 @@ export default function ProjectLogo({ projectId, theme, className, alt }: Projec
 
   if (projectId === "matchguarantee") {
     return <MatchGuaranteeLogo className={className} alt={alt} />;
+  }
+
+  if (projectId === "rex-fingers") {
+    return <RexFingersLogo className={className} alt={alt} />;
+  }
+
+  if (projectId === "tockpad") {
+    return <TockpadLogo className={className} alt={alt} />;
+  }
+
+  if (projectId === "pi-extensions") {
+    return <PiExtensionsLogo className={className} alt={alt} />;
+  }
+
+  if (projectId === "caleido") {
+    return <CaleidoLogo className={className} alt={alt} />;
+  }
+
+  if (projectId === "marryly") {
+    return <MarrylyLogo className={className} alt={alt} />;
+  }
+
+  if (projectId === "inobra") {
+    return <InobraLogo className={className} alt={alt} />;
   }
 
   if (externalLogoSrc) {
