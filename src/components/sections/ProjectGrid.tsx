@@ -6,6 +6,7 @@ import { useMounted } from "@/lib/hooks/useMounted";
 import Badge from "@/components/ui/Badge";
 import { DashedBorders, CornerBrackets, GradientBackground } from "@/components/ui/frame";
 import ProjectLogo from "@/components/sections/ProjectLogo";
+import AgentPrompt from "@/components/sections/AgentPrompt";
 import ArrowUpRight from "@/components/ui/ArrowUpRight";
 import InlineLink from "@/components/ui/InlineLink";
 import Panel from "@/components/ui/Panel";
@@ -539,6 +540,21 @@ export default function ProjectGrid() {
                             </li>
                           ))}
                       </motion.ul>
+
+                      {activeProject.agentPrompt && (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0, transition: { duration: 0.05 } }}
+                        >
+                          <AgentPrompt
+                            prompt={activeProject.agentPrompt}
+                            label={activeProject.title}
+                            onHover={brush}
+                            onCopy={clickLow}
+                          />
+                        </motion.div>
+                      )}
                     </motion.div>
                   </motion.div>
                 </div>

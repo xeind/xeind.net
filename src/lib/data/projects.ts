@@ -45,6 +45,8 @@ const allProjects: Project[] = [
       "Dark and light variants with full TreeSitter support for Neovim.",
     ],
     liveUrl: "https://zed.dev/extensions/nightingale",
+    agentPrompt:
+      "Install the Nightingale theme (github.com/xeind/nightingale.nvim) in Zed, Neovim, and every terminal or CLI tool I use that its EXTRAS.md covers. Back up each config first.",
     technologies: ["Zed", "Neovim", "Lua", "TreeSitter"],
     featured: true,
     year: 2025,
