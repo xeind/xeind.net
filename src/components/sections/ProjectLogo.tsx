@@ -1,7 +1,9 @@
 import clsx from "clsx";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { PROJECT_LOGO_URLS } from "@/lib/data/project-logo-urls";
+import { EASING } from "@/lib/config/animation";
 import marrylyCouple from "@/assets/projects/marryly-couple.svg";
 
 type ResolvedTheme = "light" | "dark" | "nightingale" | "blueprint";
@@ -49,11 +51,24 @@ function preloadAlternateLogos(activeTheme: ResolvedTheme) {
   return window.__projectLogoPreload;
 }
 
+/* An id for a gradient, mask or clip path, unique per mounted logo. The card
+   and its open modal both draw the same mark, and a fixed id like
+   "tockpad-match" then appears twice: url(#...) resolves to the first one in
+   the document, and when that copy is hidden or torn down Safari paints the
+   fill black. React's useId gives each copy its own; its ":" and "«»" are
+   stripped so the id reads cleanly inside url(#...). */
+function useSvgId(prefix: string) {
+  return `${prefix}-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+}
+
 interface ProjectLogoProps {
   projectId: string;
   theme: ResolvedTheme;
   className?: string;
   alt: string;
+  /** True while the reader hovers the card: Tockpad and pi play their
+      animations. The modal's copy of the mark never plays. */
+  playing?: boolean;
 }
 
 const PIONEER_P_BODY =
@@ -82,6 +97,7 @@ function PioneerLogo({
   className?: string;
   reducedMotion: boolean;
 }) {
+  const maskId = useSvgId("pioneer-sparkle-mask");
   const sparkleRef = useCallback((el: SVGPathElement | null) => {
     if (el) {
       el.style.animationDelay = `${-(performance.now() / 1000) % 4}s`;
@@ -104,7 +120,7 @@ function PioneerLogo({
         ) : (
           <>
             <defs>
-              <mask id="pioneer-sparkle-mask">
+              <mask id={maskId}>
                 {/* eslint-disable-next-line shadcn/no-raw-colors -- mask luminance, never painted */}
                 <rect width="100%" height="100%" fill="white" />
                 <path
@@ -116,7 +132,7 @@ function PioneerLogo({
                 />
               </mask>
             </defs>
-            <path d={PIONEER_P_BODY} fill={colors.body} mask="url(#pioneer-sparkle-mask)" />
+            <path d={PIONEER_P_BODY} fill={colors.body} mask={`url(#${maskId})`} />
           </>
         )}
       </svg>
@@ -274,6 +290,7 @@ const MATCHGUARANTEE_PATH =
   "M204.749,27.701l11.981-11.981c10.129-10.129,23.782-15.72,38.095-15.72s27.965,5.591,38.095,15.72c10.129,10.13,15.72,23.783,15.72,38.096s-5.59,27.965-15.719,38.095l-72.775,61.716c-4.466,3.754-9.928,5.634-15.396,5.656-5.468-.022-10.929-1.902-15.395-5.656l-72.775-61.716c-10.129-10.13-15.72-23.783-15.72-38.095s5.591-27.966,15.72-38.096C126.708,5.591,140.361,0,154.674,0s27.966,5.592,38.095,15.72l11.981,11.981h0ZM204.749,149.602c2.671-.077,5.331-.87,7.647-2.409.463-.307.911-.644,1.344-1.011l5.728-4.858c-6.07-4.398-10.354-8.37-14.719-13.184-4.365,4.814-8.648,8.786-14.719,13.184l5.728,4.858c.432.367.881.703,1.344,1.011,2.316,1.538,4.976,2.332,7.647,2.409h0ZM204.749,112.828c1.033-1.593,1.979-3.204,2.841-4.83,5.073-9.567,7.263-19.737,7.263-30.222,0-7.911-1.292-15.362-3.598-21.976-1.678-4.814-3.883-9.186-6.506-12.968-2.623,3.782-4.828,8.155-6.506,12.968-2.306,6.614-3.598,14.066-3.598,21.976,0,10.485,2.19,20.655,7.263,30.222.862,1.626,1.808,3.236,2.841,4.83h0ZM182.669,135.082c6.428-4.553,11.756-9.349,16.103-14.343-1.954-2.737-3.677-5.526-5.18-8.361-5.844-11.022-8.367-22.659-8.367-34.601,0-8.934,1.49-17.439,4.149-25.068,2.309-6.624,5.517-12.587,9.414-17.604l-12.703-12.702c-8.352-8.352-19.613-12.952-31.412-12.952s-23.06,4.6-31.413,12.952c-8.352,8.352-12.952,19.613-12.952,31.413s4.6,23.06,12.952,31.412c19.765,16.639,39.759,33.191,59.407,49.854h0ZM226.83,135.082c19.649-16.663,39.642-33.216,59.407-49.854,8.353-8.352,12.952-19.613,12.952-31.412s-4.6-23.06-12.952-31.413c-8.353-8.352-19.613-12.952-31.413-12.952s-23.06,4.6-31.412,12.952l-12.703,12.702c3.897,5.017,7.105,10.981,9.414,17.604,2.659,7.629,4.149,16.133,4.149,25.068,0,11.942-2.522,23.579-8.367,34.601-1.503,2.834-3.225,5.623-5.179,8.361,4.347,4.994,9.675,9.79,16.103,14.343Z";
 
 function MatchGuaranteeLogo({ className, alt }: { className?: string; alt: string }) {
+  const sheenId = useSvgId("matchguarantee-sheen");
   return (
     <span
       role="img"
@@ -287,7 +304,7 @@ function MatchGuaranteeLogo({ className, alt }: { className?: string; alt: strin
       >
         <defs>
           <linearGradient
-            id="matchguarantee-sheen"
+            id={sheenId}
             x1="175.402"
             y1="91.553"
             x2="236.222"
@@ -299,7 +316,7 @@ function MatchGuaranteeLogo({ className, alt }: { className?: string; alt: strin
             <stop offset="1" stopColor="var(--logo-ink-100)" />
           </linearGradient>
         </defs>
-        <path d={MATCHGUARANTEE_PATH} fill="url(#matchguarantee-sheen)" fillRule="evenodd" />
+        <path d={MATCHGUARANTEE_PATH} fill={`url(#${sheenId})`} fillRule="evenodd" />
       </svg>
     </span>
   );
@@ -363,11 +380,61 @@ const TOCKPAD_BODY_PATH =
 const TOCKPAD_LETTERS_PATH =
   "M9.87 8.11V6.63H17.01V8.11H14.34V15.37H12.55V8.11ZM18.24 15.37V6.63H21.65Q23.11 6.63 23.95 7.45Q24.78 8.26 24.78 9.58Q24.78 10.9 23.94 11.71Q23.09 12.51 21.61 12.51H20.03V15.37ZM20.03 11.07H21.32Q22.12 11.07 22.52 10.67Q22.93 10.27 22.93 9.58Q22.93 8.9 22.52 8.5Q22.12 8.11 21.32 8.11H20.03Z";
 
-function TockpadLogo({ className, alt }: { className?: string; alt: string }) {
+/* The match bounce from tockpad/src/overlay/shaders/flat.metal: a level runs
+   0 to 1 on a spring and the tag scales by 1 - 4 * press * level * (1 -
+   level), so it gives a little halfway and swings past its size as the
+   level overshoots 1. press 0.05 and the spring (4 Hz, damping ratio 0.45)
+   are the flat effect's defaults in tockpad/src/overlay/gpu/effects.rs. As a
+   Motion spring, stiffness is (2 pi 4)^2 and damping 2 * 0.45 * 2 pi 4 for
+   a unit mass. It is Tockpad's own feel, which is why it is not a
+   SPRING_CONFIG entry. */
+const TOCKPAD_PRESS = 0.05;
+const TOCKPAD_SPRING_OMEGA = 2 * Math.PI * 4;
+const TOCKPAD_SPRING = {
+  type: "spring",
+  stiffness: TOCKPAD_SPRING_OMEGA ** 2,
+  damping: 2 * 0.45 * TOCKPAD_SPRING_OMEGA,
+  mass: 1,
+} as const;
+
+function TockpadLogo({
+  className,
+  alt,
+  playing,
+  reducedMotion,
+}: {
+  className?: string;
+  alt: string;
+  playing: boolean;
+  reducedMotion: boolean;
+}) {
+  const gradientId = useSvgId("tockpad-match");
+  const level = useMotionValue(1);
+  const scale = useTransform(level, (l) => 1 - 4 * TOCKPAD_PRESS * l * (1 - l));
+
+  const bounce = useRef<ReturnType<typeof animate>>(undefined);
+
+  // Leaving does not stop a bounce: stopping froze the tag mid-way (0.96)
+  // until the next hover. A hover during a bounce does not restart it:
+  // restarting snapped the scale (measured: a 0.035 jump in one frame, about
+  // twice the spring's fastest real step). Only an unmount stops it.
+  useEffect(() => {
+    if (!playing || reducedMotion || level.isAnimating()) return;
+    // jump, not set: set turns the 1 -> 0 step into velocity, and the spring
+    // then flings the level below 0 first (measured: a 1.12 swell before the
+    // dip). Tockpad's spring starts at rest.
+    level.jump(0);
+    bounce.current = animate(level, 1, TOCKPAD_SPRING);
+  }, [playing, reducedMotion, level]);
+  useEffect(() => () => bounce.current?.stop(), []);
+
   return (
-    <span
+    <motion.span
       role="img"
       aria-label={alt}
+      // About the tag's body, not its whole box: the body is the top 21.5 of
+      // 27.6 units, so its centre is 40% down, and the tail rides along.
+      style={{ scale, transformOrigin: "50% 40%" }}
       className={clsx("inline-flex items-center justify-center select-none", className)}
     >
       <svg
@@ -377,7 +444,7 @@ function TockpadLogo({ className, alt }: { className?: string; alt: string }) {
       >
         <defs>
           <linearGradient
-            id="tockpad-match"
+            id={gradientId}
             x1="0"
             y1="0.5"
             x2="0"
@@ -390,12 +457,12 @@ function TockpadLogo({ className, alt }: { className?: string; alt: string }) {
         </defs>
         <path
           d={`${TOCKPAD_BODY_PATH} ${TOCKPAD_LETTERS_PATH}`}
-          fill="url(#tockpad-match)"
+          fill={`url(#${gradientId})`}
           fillRule="evenodd"
         />
         <path d={TOCKPAD_BODY_PATH} fill="none" stroke="var(--match-bottom)" strokeWidth="1" />
       </svg>
-    </span>
+    </motion.span>
   );
 }
 
@@ -409,6 +476,7 @@ const INOBRA_STEM_PATH =
   "M13.96 13.36 L15.24 14.64 A1.07 1.07 0 0 0 16.76 14.64 L18.04 13.36 A0.45 0.45 0 0 1 18.81 13.66 Q19.15 22.06 20.62 26.43 A1.07 1.07 0 0 1 19.56 28 L12.44 28 A1.07 1.07 0 0 1 11.38 26.43 Q12.85 22.06 13.19 13.66 A0.45 0.45 0 0 1 13.96 13.36 Z";
 
 function InobraLogo({ className, alt }: { className?: string; alt: string }) {
+  const clipId = useSvgId("inobra-crown-cut");
   return (
     <span
       role="img"
@@ -421,12 +489,12 @@ function InobraLogo({ className, alt }: { className?: string; alt: string }) {
         className="h-full w-auto max-w-full"
       >
         <defs>
-          <clipPath id="inobra-crown-cut">
+          <clipPath id={clipId}>
             <path d={INOBRA_CROWN_CUT_PATH} clipRule="evenodd" transform="rotate(45 16 6.6)" />
           </clipPath>
         </defs>
         <g fill="var(--logo-ink-100)">
-          <g clipPath="url(#inobra-crown-cut)">
+          <g clipPath={`url(#${clipId})`}>
             <rect
               x="8.98"
               y="5.28"
@@ -465,19 +533,213 @@ function InobraLogo({ className, alt }: { className?: string; alt: string }) {
 const PI_EXTENSIONS_PATH =
   "M420 280H280V140H0V0H420V280Z M560 560H420V280H560V560Z M140 560H0V140H140V280H280V420H140V560Z";
 
-function PiExtensionsLogo({ className, alt }: { className?: string; alt: string }) {
+/* pi.dev's hero animation, replayed in ink: createHeroLogoController in
+   pi.dev/assets/home-inline.js. On an 8 x 9 board a bar falls to row 6, then
+   the left, top and right pieces fall into the mark, moving in whole cells at
+   18 frames a second on an ease-out cubic. Row 6 flashes five times and
+   clears, and the mark drops one row into place. The constants below are
+   pi.dev's own; cells are [row, column] offsets from a piece's position. */
+type PiPiece = {
+  cells: readonly (readonly [number, number])[];
+  startX: number;
+  startY: number;
+  targetX: number;
+  targetY: number;
+  duration: number;
+  holdAfter: number;
+};
+type PiFrame = { ms: number; cells: (readonly [number, number])[]; flashRow: boolean };
+
+const PI_FRAME_MS = 1000 / 18;
+const PI_CLEAR_ROW = 6;
+const PI_SEQUENCE: readonly PiPiece[] = [
+  // the bar that clears
+  {
+    cells: [
+      [0, 0],
+      [0, 1],
+      [0, 2],
+      [0, 3],
+    ],
+    startX: 1,
+    startY: -2,
+    targetX: 1,
+    targetY: 6,
+    duration: 91,
+    holdAfter: 11,
+  },
+  // left
+  {
+    cells: [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [2, 0],
+    ],
+    startX: 0,
+    startY: -3,
+    targetX: 2,
+    targetY: 3,
+    duration: 91,
+    holdAfter: 11,
+  },
+  // top
+  {
+    cells: [
+      [0, 0],
+      [0, 1],
+      [0, 2],
+      [1, 2],
+    ],
+    startX: 2,
+    startY: -2,
+    targetX: 2,
+    targetY: 2,
+    duration: 91,
+    holdAfter: 11,
+  },
+  // right
+  {
+    cells: [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [2, 1],
+    ],
+    startX: 5,
+    startY: -3,
+    targetX: 5,
+    targetY: 4,
+    duration: 91,
+    holdAfter: 49,
+  },
+];
+
+function buildPiFrames(): PiFrame[] {
+  const frames: PiFrame[] = [];
+  let settled: (readonly [number, number])[] = [];
+  const place = (piece: PiPiece, x: number, y: number) =>
+    piece.cells.map(([dy, dx]) => [y + dy, x + dx] as const);
+  const hold = (ms: number, cells: (readonly [number, number])[], flashRow = false) => {
+    for (let i = 0; i < Math.max(1, Math.round(ms / PI_FRAME_MS)); i++) {
+      frames.push({ ms: PI_FRAME_MS, cells, flashRow });
+    }
+  };
+
+  hold(28, settled);
+  for (const piece of PI_SEQUENCE) {
+    const fall = Math.abs(piece.targetY - piece.startY);
+    const scaled = Math.min(392, piece.duration + Math.max(0, fall - 6) * 8);
+    const count = Math.max(Math.round(scaled / PI_FRAME_MS), 7);
+    for (let i = 0; i < count; i++) {
+      const t = 1 - (1 - (i + 1) / count) ** 3;
+      const x = Math.round(piece.startX + (piece.targetX - piece.startX) * t);
+      const y = Math.round(piece.startY + (piece.targetY - piece.startY) * t);
+      frames.push({ ms: PI_FRAME_MS, cells: [...settled, ...place(piece, x, y)], flashRow: false });
+    }
+    settled = [...settled, ...place(piece, piece.targetX, piece.targetY)];
+    frames.push({ ms: 35, cells: settled, flashRow: false });
+    hold(piece.holdAfter, settled);
+  }
+  for (let i = 0; i < 5; i++) hold(35, settled, i % 2 === 0);
+  const floating = settled.filter(([row]) => row !== PI_CLEAR_ROW);
+  hold(49, floating);
+  hold(
+    154,
+    floating.map(([row, col]) => [row + 1, col] as const),
+  );
+  return frames;
+}
+
+const PI_FRAMES = buildPiFrames();
+/** How long the finished mark rests before the build loops again. */
+const PI_LOOP_REST_MS = 800;
+
+function PiExtensionsLogo({
+  className,
+  alt,
+  playing,
+  reducedMotion,
+}: {
+  className?: string;
+  alt: string;
+  playing: boolean;
+  reducedMotion: boolean;
+}) {
+  // null shows the static mark; a number is the frame on screen.
+  const [frame, setFrame] = useState<number | null>(null);
+  const wanted = useRef(false);
+  const running = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // A timer chain, which the global reduced-motion clamp cannot reach, so it
+  // checks the setting itself. Hovering starts a run; each finished run loops
+  // while the card is still hovered, after a rest on the finished mark.
+  // Leaving does not cut a run off: it plays out and lands on the mark, so the
+  // build never stops half-stacked. The run lives in refs, not in the
+  // effect's cleanup, so a hover change cannot break it.
+  useEffect(() => {
+    wanted.current = playing && !reducedMotion;
+    if (!wanted.current || running.current) return;
+    running.current = true;
+    const show = (index: number) => {
+      if (index < PI_FRAMES.length) {
+        setFrame(index);
+        timer.current = setTimeout(() => show(index + 1), PI_FRAMES[index].ms);
+        return;
+      }
+      setFrame(null);
+      if (wanted.current) {
+        timer.current = setTimeout(() => show(0), PI_LOOP_REST_MS);
+        return;
+      }
+      running.current = false;
+    };
+    timer.current = setTimeout(() => show(0), 0);
+  }, [playing, reducedMotion]);
+
+  // Only an unmount stops a run mid-way. Resetting the flag lets a remount
+  // (React's development double mount) start again.
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      running.current = false;
+    },
+    [],
+  );
+
+  const current = frame !== null ? PI_FRAMES[frame] : null;
+
   return (
     <span
       role="img"
       aria-label={alt}
       className={clsx("inline-flex items-center justify-center select-none", className)}
     >
+      {/* The mark's 560 box is board columns 2-5 and rows 3-6, 140 a cell.
+          Pieces fall from above it and the bar sits a column to its left, so
+          the svg lets them draw outside the box; the plate clips them. */}
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 560 560"
-        className="h-full w-auto max-w-full"
+        className="h-full w-auto max-w-full overflow-visible"
       >
-        <path d={PI_EXTENSIONS_PATH} fill="var(--logo-ink-100)" />
+        {current ? (
+          <g fill="var(--logo-ink-100)">
+            {current.cells.map(([row, col]) => (
+              <rect
+                key={`${row}:${col}`}
+                x={(col - 2) * 140}
+                y={(row - 3) * 140}
+                width="140"
+                height="140"
+                opacity={current.flashRow && row === PI_CLEAR_ROW ? 0.25 : 1}
+              />
+            ))}
+          </g>
+        ) : (
+          <path d={PI_EXTENSIONS_PATH} fill="var(--logo-ink-100)" />
+        )}
       </svg>
     </span>
   );
@@ -491,11 +753,143 @@ function PiExtensionsLogo({ className, alt }: { className?: string; alt: string 
 // what sets it apart from the many plain hexagonal C marks an image search
 // turned up. Tried and dropped: triangle mosaics, a star-holed C, fades
 // along the C and a camera-iris cut (busy, unfinished or a camera cliche at
-// plate size).
-const CALEIDO_PATH =
-  "M224.53 68.8 L131 14.8 L131 68.8 L177.77 95.8Z M31.47 68.8 L78.23 95.8 L125 68.8 L125 14.8Z M28.47 128 L75.23 128 L75.23 101 L28.47 74Z M131 187.2 L154.38 200.7 L131 214.2Z M154.38 173.7 L177.77 187.2 L154.38 200.7Z M177.77 160.2 L201.15 173.7 L177.77 187.2Z M131 214.2 L154.38 227.7 L131 241.2Z M154.38 200.7 L177.77 214.2 L154.38 227.7Z M177.77 187.2 L201.15 200.7 L177.77 214.2Z M201.15 173.7 L224.53 187.2 L201.15 200.7Z M78.23 160.2 L78.23 187.2 L54.85 173.7Z M101.62 173.7 L101.62 200.7 L78.23 187.2Z M125 187.2 L125 214.2 L101.62 200.7Z M54.85 173.7 L54.85 200.7 L31.47 187.2Z M78.23 187.2 L78.23 214.2 L54.85 200.7Z M101.62 200.7 L101.62 227.7 L78.23 214.2Z M125 214.2 L125 241.2 L101.62 227.7Z M75.23 155 L51.85 168.5 L51.85 141.5Z M51.85 141.5 L28.47 155 L28.47 128Z M51.85 168.5 L28.47 182 L28.47 155Z";
+// plate size). CALEIDO_SOLID_PATH is the top half; CALEIDO_REST the bottom
+// half's triangles; CALEIDO_TOP_A and _B cut the top into the ring's two
+// triangle orientations for the hover, t placing each piece along the C
+// from the top tip (0) to where the top half ends on pane 3 (1).
+const CALEIDO_SOLID_PATH =
+  "M224.53 68.8 L131 14.8 L131 68.8 L177.77 95.8Z M31.47 68.8 L78.23 95.8 L125 68.8 L125 14.8Z M28.47 128 L75.23 128 L75.23 101 L28.47 74Z";
+const CALEIDO_REST = [
+  { d: "M51.85 141.5 L28.47 155 L28.47 128Z", t: 0.06 },
+  { d: "M75.23 155 L51.85 168.5 L51.85 141.5Z", t: 0.14 },
+  { d: "M51.85 168.5 L28.47 182 L28.47 155Z", t: 0.16 },
+  { d: "M54.85 173.7 L54.85 200.7 L31.47 187.2Z", t: 0.24 },
+  { d: "M78.23 160.2 L78.23 187.2 L54.85 173.7Z", t: 0.26 },
+  { d: "M78.23 187.2 L78.23 214.2 L54.85 200.7Z", t: 0.34 },
+  { d: "M101.62 173.7 L101.62 200.7 L78.23 187.2Z", t: 0.4 },
+  { d: "M101.62 200.7 L101.62 227.7 L78.23 214.2Z", t: 0.46 },
+  { d: "M125 187.2 L125 214.2 L101.62 200.7Z", t: 0.54 },
+  { d: "M125 214.2 L125 241.2 L101.62 227.7Z", t: 0.56 },
+  { d: "M131 214.2 L154.38 227.7 L131 241.2Z", t: 0.64 },
+  { d: "M131 187.2 L154.38 200.7 L131 214.2Z", t: 0.66 },
+  { d: "M154.38 200.7 L177.77 214.2 L154.38 227.7Z", t: 0.74 },
+  { d: "M154.38 173.7 L177.77 187.2 L154.38 200.7Z", t: 0.8 },
+  { d: "M177.77 187.2 L201.15 200.7 L177.77 214.2Z", t: 0.86 },
+  { d: "M177.77 160.2 L201.15 173.7 L177.77 187.2Z", t: 0.94 },
+  { d: "M201.15 173.7 L224.53 187.2 L201.15 200.7Z", t: 0.96 },
+] as const;
+const CALEIDO_TOP_A = [
+  { d: "M224.53 68.8 L201.15 55.3 L201.15 82.3Z", t: 0.04 },
+  { d: "M201.15 82.3 L177.77 68.8 L177.77 95.8Z", t: 0.06 },
+  { d: "M201.15 55.3 L177.77 41.8 L177.77 68.8Z", t: 0.14 },
+  { d: "M177.77 68.8 L154.38 55.3 L154.38 82.3Z", t: 0.2 },
+  { d: "M177.77 41.8 L154.38 28.3 L154.38 55.3Z", t: 0.26 },
+  { d: "M154.38 55.3 L131 41.8 L131 68.8Z", t: 0.34 },
+  { d: "M154.38 28.3 L131 14.8 L131 41.8Z", t: 0.36 },
+  { d: "M125 14.8 L101.62 28.3 L125 41.8Z", t: 0.44 },
+  { d: "M125 41.8 L101.62 55.3 L125 68.8Z", t: 0.46 },
+  { d: "M101.62 28.3 L78.23 41.8 L101.62 55.3Z", t: 0.54 },
+  { d: "M101.62 55.3 L78.23 68.8 L101.62 82.3Z", t: 0.6 },
+  { d: "M78.23 41.8 L54.85 55.3 L78.23 68.8Z", t: 0.66 },
+  { d: "M78.23 68.8 L54.85 82.3 L78.23 95.8Z", t: 0.74 },
+  { d: "M54.85 55.3 L31.47 68.8 L54.85 82.3Z", t: 0.76 },
+  { d: "M28.47 74 L28.47 101 L51.85 87.5Z", t: 0.84 },
+  { d: "M51.85 87.5 L51.85 114.5 L75.23 101Z", t: 0.86 },
+  { d: "M51.85 114.5 L28.47 101 L28.47 128Z", t: 0.94 },
+  { d: "M51.85 114.5 L51.85 128 L75.23 128Z", t: 0.97 },
+] as const;
+const CALEIDO_TOP_B = [
+  { d: "M201.15 82.3 L201.15 55.3 L177.77 68.8Z", t: 0.08 },
+  { d: "M177.77 95.8 L177.77 68.8 L154.38 82.3Z", t: 0.12 },
+  { d: "M177.77 68.8 L177.77 41.8 L154.38 55.3Z", t: 0.2 },
+  { d: "M154.38 82.3 L154.38 55.3 L131 68.8Z", t: 0.28 },
+  { d: "M154.38 55.3 L154.38 28.3 L131 41.8Z", t: 0.32 },
+  { d: "M125 41.8 L101.62 28.3 L101.62 55.3Z", t: 0.48 },
+  { d: "M125 68.8 L101.62 55.3 L101.62 82.3Z", t: 0.52 },
+  { d: "M101.62 55.3 L78.23 41.8 L78.23 68.8Z", t: 0.6 },
+  { d: "M101.62 82.3 L78.23 68.8 L78.23 95.8Z", t: 0.68 },
+  { d: "M78.23 68.8 L54.85 55.3 L54.85 82.3Z", t: 0.72 },
+  { d: "M51.85 87.5 L28.47 101 L51.85 114.5Z", t: 0.88 },
+  { d: "M75.23 101 L51.85 114.5 L75.23 128Z", t: 0.92 },
+  { d: "M51.85 114.5 L28.47 128 L51.85 128Z", t: 0.98 },
+] as const;
 
-function CaleidoLogo({ className, alt }: { className?: string; alt: string }) {
+/* The hover turns the kaleidoscope in the solid top half; the broken bottom
+   half holds still. The top is cut into the ring's triangles in two
+   orientations, A and B, which together are exactly the solid shape. It
+   steps solid -> A only -> B only -> solid, each step a wave from the top
+   tip along the C: every piece crossfades over CALEIDO_FADE_MS on the house
+   ease-out cubic, delayed by its place t. At rest the top is drawn as the
+   one solid path, so no seam between pieces shows when nothing moves. */
+/** The house curve, from the motion tokens in src/lib/config/animation.ts. */
+const CALEIDO_EASE = `cubic-bezier(${EASING.easeOutCubic.join(", ")})`;
+const CALEIDO_WAVE_MS = 420;
+const CALEIDO_FADE_MS = 180;
+/** One step: the wave, the last fade, and a beat to see the pattern. */
+const CALEIDO_STEP_MS = CALEIDO_WAVE_MS + CALEIDO_FADE_MS + 380;
+/** Which top pieces show at each step: solid, A only, B only. */
+const CALEIDO_STEPS = [
+  { a: true, b: true },
+  { a: true, b: false },
+  { a: false, b: true },
+] as const;
+
+function CaleidoLogo({
+  className,
+  alt,
+  playing,
+  reducedMotion,
+}: {
+  className?: string;
+  alt: string;
+  playing: boolean;
+  reducedMotion: boolean;
+}) {
+  // null: at rest, the solid path. A number: the step on screen, drawn in
+  // pieces.
+  const [step, setStep] = useState<number | null>(null);
+  const wanted = useRef(false);
+  const running = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // As pi's build: hovering starts the turning, it cycles while the card is
+  // hovered, and leaving lets the cycle reach solid again instead of cutting
+  // it off. A timer drives it, so it checks reduced motion itself.
+  useEffect(() => {
+    wanted.current = playing && !reducedMotion;
+    if (!wanted.current || running.current) return;
+    running.current = true;
+    const go = (next: number) => {
+      if (next === 1 && !wanted.current) {
+        // Back at solid and no longer hovered: hand back to the one path.
+        setStep(null);
+        running.current = false;
+        return;
+      }
+      setStep(next);
+      timer.current = setTimeout(() => go((next + 1) % CALEIDO_STEPS.length), CALEIDO_STEP_MS);
+    };
+    // Mount the pieces at solid first, so the first wave has a start to fade
+    // from.
+    timer.current = setTimeout(() => {
+      setStep(0);
+      timer.current = setTimeout(() => go(1), 30);
+    }, 0);
+  }, [playing, reducedMotion]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      running.current = false;
+    },
+    [],
+  );
+
+  const fade = (t: number, shown: boolean) => ({
+    opacity: shown ? 1 : 0,
+    transition: `opacity ${CALEIDO_FADE_MS}ms ${CALEIDO_EASE} ${Math.round(t * CALEIDO_WAVE_MS)}ms`,
+  });
+
   return (
     <span
       role="img"
@@ -507,7 +901,36 @@ function CaleidoLogo({ className, alt }: { className?: string; alt: string }) {
         viewBox="28 14 197 228"
         className="h-full w-auto max-w-full"
       >
-        <path d={CALEIDO_PATH} fill="var(--logo-ink-100)" />
+        <g fill="var(--logo-ink-100)">
+          {step !== null && (
+            <>
+              {CALEIDO_TOP_A.map(({ d, t }) => (
+                <path key={d} d={d} style={fade(t, CALEIDO_STEPS[step].a)} />
+              ))}
+              {CALEIDO_TOP_B.map(({ d, t }) => (
+                <path key={d} d={d} style={fade(t, CALEIDO_STEPS[step].b)} />
+              ))}
+            </>
+          )}
+          {/* The solid top lies over the pieces whenever the step is solid:
+              31 pieces side by side antialias into hairline seams. It fades
+              out as a wave starts, and back in only once the pieces have
+              closed up. At rest it is the only shape drawn. */}
+          <path
+            d={CALEIDO_SOLID_PATH}
+            style={
+              step === null
+                ? undefined
+                : {
+                    opacity: step === 0 ? 1 : 0,
+                    transition: `opacity 120ms ${CALEIDO_EASE} ${step === 0 ? CALEIDO_WAVE_MS + CALEIDO_FADE_MS : 0}ms`,
+                  }
+            }
+          />
+          {CALEIDO_REST.map(({ d }) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
       </svg>
     </span>
   );
@@ -540,7 +963,13 @@ function MarrylyLogo({ className, alt }: { className?: string; alt: string }) {
   );
 }
 
-export default function ProjectLogo({ projectId, theme, className, alt }: ProjectLogoProps) {
+export default function ProjectLogo({
+  projectId,
+  theme,
+  className,
+  alt,
+  playing = false,
+}: ProjectLogoProps) {
   const reducedMotion = useReducedMotion();
   const externalLogo = getExternalLogo(projectId);
   const externalLogoSrc = getExternalLogoSrc(projectId, theme);
@@ -600,15 +1029,36 @@ export default function ProjectLogo({ projectId, theme, className, alt }: Projec
   }
 
   if (projectId === "tockpad") {
-    return <TockpadLogo className={className} alt={alt} />;
+    return (
+      <TockpadLogo
+        className={className}
+        alt={alt}
+        playing={playing}
+        reducedMotion={reducedMotion}
+      />
+    );
   }
 
   if (projectId === "pi-extensions") {
-    return <PiExtensionsLogo className={className} alt={alt} />;
+    return (
+      <PiExtensionsLogo
+        className={className}
+        alt={alt}
+        playing={playing}
+        reducedMotion={reducedMotion}
+      />
+    );
   }
 
   if (projectId === "caleido") {
-    return <CaleidoLogo className={className} alt={alt} />;
+    return (
+      <CaleidoLogo
+        className={className}
+        alt={alt}
+        playing={playing}
+        reducedMotion={reducedMotion}
+      />
+    );
   }
 
   if (projectId === "marryly") {

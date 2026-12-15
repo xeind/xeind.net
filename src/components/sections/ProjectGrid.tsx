@@ -15,6 +15,7 @@ import { SPRING_CONFIG, CSS_TRANSITIONS } from "@/lib/config/animation";
 import { useScrollbarCompensation } from "@/lib/hooks/useScrollbarCompensation";
 import { useFocusTrap } from "@/lib/hooks/useFocusTrap";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { useCanHover } from "@/lib/hooks/useCanHover";
 import {
   useAudioUnlock,
   playBrush,
@@ -186,6 +187,10 @@ function ModalCornerBrackets() {
 
 export default function ProjectGrid() {
   const [activeProject, setActiveProject] = useState<(typeof projects)[0] | null>(null);
+  // The card under the pointer, so its mark can play (Tockpad, pi).
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  // Only a real hover plays a mark: a tap would start it and never end it.
+  const canHover = useCanHover();
   const modalRef = useRef<HTMLDivElement>(null);
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(getResolvedTheme);
   const mounted = useMounted();
@@ -587,6 +592,8 @@ export default function ProjectGrid() {
                       <div
                         key={project.id}
                         className={`group relative ${section.card}`}
+                        onMouseEnter={() => canHover && setHoveredId(project.id)}
+                        onMouseLeave={() => setHoveredId((id) => (id === project.id ? null : id))}
                         {...(openable ? {} : { onPointerDown: thump })}
                       >
                         <motion.button
@@ -625,6 +632,7 @@ export default function ProjectGrid() {
                                 projectId={project.id}
                                 theme={resolvedTheme}
                                 alt={project.title}
+                                playing={hoveredId === project.id}
                                 className={`relative z-10 ${ICON_SIZES[project.iconSize || "normal"].grid}`}
                               />
                             ) : (
