@@ -607,10 +607,8 @@ body {
   display: none;
 }
 
-/* Text selection, after imdaryl.com: a light tint per line here, and a
-   hand-ruled box with its dimensions around the whole selection, drawn by
-   public/selection-dimensions.js. 18% of the accent reads as a wash in every
-   theme without hiding the ink under it. The footer is filled with the
+/* Text selection: a light tint per line. 18% of the accent reads as a wash
+   in every theme without hiding the ink under it. The footer is filled with the
    accent, so there the tint comes from the text's own colour instead. */
 ::selection {
   background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
@@ -628,72 +626,6 @@ body {
 
 footer ::selection {
   background-color: color-mix(in srgb, currentColor 25%, transparent);
-}
-
-/* How each theme rules that box. The script reads these per new box and on
-   a theme change. Wobble is the most a line strays from straight, in px; 0
-   means clean: straight, pixel-snapped lines on crispEdges. Passes is 2 for a
-   faint second stroke beside the first. Opacity is the box stroke's.
-   The outline is always one closed path with mitred joins; overshoot is the
-   length of the stubs that continue both edges past each outer corner, in
-   px, and 0 draws none. Weight is the box stroke's width, in px.
-
-   Kozo is ink on paper, so a pen, but a straight one. A 0.2px wobble was
-   tried: on a 7px period it is under a device pixel, so the line hopped
-   between rows in small stairs and read as aliasing. The pen is in the 1.5px
-   overshoot instead, the hand-ruled corner the pencil box has. Weight stays
-   1 at full ink: 1.25 was tried and left a half-tone row on each side of the
-   line at 2x and 3x, a soft edge. :root is Kozo, as for every other token
-   here; the script's fallback is the clean style. */
-:root {
-  --selection-stroke-wobble: 0;
-  --selection-stroke-passes: 1;
-  --selection-stroke-opacity: 1;
-  --selection-stroke-overshoot: 1.5;
-  --selection-stroke-weight: 1;
-}
-
-/* Manila and Nightingale are screens, not paper: light ink on a dark ground
-   shows every antialiased sub-pixel as grit, so their lines are clean. */
-[data-theme="dark"],
-[data-theme="nightingale"] {
-  --selection-stroke-wobble: 0;
-  --selection-stroke-passes: 1;
-  --selection-stroke-opacity: 1;
-  --selection-stroke-overshoot: 0;
-  --selection-stroke-weight: 1;
-}
-
-/* Blueprint takes Kozo's straight pen from :root. It had a pencil (a 0.45px
-   wobble, a doubled 80% stroke), but beside the site's ruled hairlines and
-   the corner diamonds the wavering box read as wonky, not drawn. */
-
-/* The overlay the box is drawn on: a 1px svg at the document's origin whose
-   drawing overflows it, in page coordinates. It scrolls with the text on the
-   compositor, so the box never trails a scroll waiting on a redraw, and its
-   overflow is ink, not layout, so it adds nothing to the page's scrollable
-   area. 1px, not 0: an svg with no width or height is not rendered at all,
-   overflow and all. <body> is the
-   containing block; it is position: relative with no margin, so its origin
-   is the document's. A selection inside a fixed ancestor (the footer) does
-   not scroll, so for it the script pins the overlay to the viewport.
-
-   9998 is the ladder's rung for cursor transients that must clear the modal
-   portal (DESIGN.md, z-index ladder); the box is one of those, so it
-   takes no new value. */
-.selection-dimensions {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 9998;
-}
-
-.selection-dimensions[data-anchor="viewport"] {
-  position: fixed;
 }
 
 /* ========================================

@@ -9,7 +9,6 @@ import AwardsGrid from "@/components/sections/AwardsGrid";
 import Panel from "@/components/ui/Panel";
 import SectionDivider from "@/components/ui/SectionDivider";
 import { SITE, absoluteUrl } from "@/lib/config/site";
-import { PROJECT_LOGO_URLS } from "@/lib/data/project-logo-urls";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -105,61 +104,6 @@ const structuredData = {
 
     <ProjectGrid client:visible={{ rootMargin: "300px" }} />
   </div>
-
-  <script is:inline define:vars={{ logoUrls: PROJECT_LOGO_URLS }}>
-    (() => {
-      const themes = ["light", "dark", "nightingale", "blueprint"];
-
-      const getActiveTheme = () => {
-        const themeAttribute = document.documentElement.getAttribute("data-theme");
-        return themes.includes(themeAttribute) ? themeAttribute : "light";
-      };
-
-      const applyActiveLogoSources = () => {
-        const activeTheme = getActiveTheme();
-        document.querySelectorAll("[data-project-logo]").forEach((logo) => {
-          const file = logo.getAttribute("data-project-logo");
-          if (file && logoUrls[file]) logo.setAttribute("src", logoUrls[file][activeTheme]);
-        });
-      };
-
-      applyActiveLogoSources();
-      /* ClientRouter swaps in the prebuilt HTML (dark srcs baked by SSR) but
-         de-dupes inline scripts, so this script won't re-run when navigating
-         back here from the blog. The document persists across swaps, so this
-         listener does the re-correction instead. */
-      document.addEventListener("astro:after-swap", applyActiveLogoSources);
-
-      /* Preload the other themes' variants only on theme-switch intent
-         (hover/focus on the cycle button) — not on every page load. */
-      const preloadAlternateLogos = () => {
-        const activeTheme = getActiveTheme();
-        window.__projectLogoPreload ??= Promise.all(
-          Object.values(logoUrls).flatMap((byTheme) =>
-            themes
-              .filter((theme) => theme !== activeTheme)
-              .map(
-                (theme) =>
-                  new Promise((resolve) => {
-                    const image = new Image();
-                    image.onload = resolve;
-                    image.onerror = resolve;
-                    image.src = byTheme[theme];
-                  }),
-              ),
-          ),
-        ).then(() => undefined);
-      };
-
-      const onIntent = (event) => {
-        if (event.target instanceof Element && event.target.closest("[data-theme-select]")) {
-          preloadAlternateLogos();
-        }
-      };
-      document.addEventListener("pointerover", onIntent, { passive: true });
-      document.addEventListener("focusin", onIntent);
-    })();
-  </script>
 
   <style is:global>
     /* House timing (0.2s ease-out-cubic) — was a one-off 180ms curve. */
