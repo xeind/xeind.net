@@ -312,3 +312,21 @@ Found in the same sweep, already off at 16px and still open: `/blog`'s sheet
 ends at 1016 (63.5 cells), `/lab`'s second panel ends at 744 (46.5),
 `/blog/claude-for-open-source`'s article panel ends at 3496 (218.5), and the
 full-bleed prose rules in posts sit on the half-cell.
+
+## Follow-up — Tools runs six across (2026-12-14)
+
+Owner call: the home page's projects split into Tools and Client work, and
+Tools uses the "same card at six per row" specimen from `/design`. It
+reopens the three-across rule above for that section only.
+
+| Owner                      | Value                              | Grid                                     |
+| -------------------------- | ---------------------------------- | ---------------------------------------- |
+| Tools grid (`ProjectGrid`) | `grid-cols-3 md:grid-cols-6 gap-4` | 6 × 136 + 5 × 16 = 896; 136 is 8.5 cells |
+| Tools plate                | `h-28 sm:h-32` (112/128)           | ✓ 7 and 8 cells                          |
+| Tools name                 | `text-sm`, `bottom-2`              | the specimen's values                    |
+| Client work grid           | three across, unchanged            | ✓ 18 cells a plate                       |
+
+Six columns cannot land on whole cells: every other Tools plate's 16px
+texture starts half a cell out of phase. Accepted for this section; the
+trade is recorded in `PROJECT_SECTIONS` in `ProjectGrid.tsx`. Don't spread
+six-across to another section without a new call.

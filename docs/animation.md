@@ -90,12 +90,12 @@ className = "transition-colors motion-reduce:transition-none";
 
 `global.css` also clamps every animation and transition to `0.01ms` under
 `prefers-reduced-motion: reduce`, and CSS that sets its own transitions
-(edge glow, logo crossfade, lightbox) each restate `transition: none` in a
-reduced-motion block. If you write bespoke CSS motion, add that block too.
+(edge glow, lightbox) each restate `transition: none` in a reduced-motion
+block. If you write bespoke CSS motion, add that block too.
 
-The clamp cannot reach a timer. Motion driven by `setInterval` or
-`requestAnimationFrame` checks the setting itself: the ATAX logo's tile shuffle
-(`ProjectLogo.tsx`) holds its frame, and the selection overlay snaps (§6).
+The clamp cannot reach a timer or a Motion spring. Motion driven by
+`setTimeout`, `requestAnimationFrame` or `animate()` checks the setting itself:
+the project-card marks (§6) never start under reduced motion.
 
 Dozens of touchpoints already honour it (`grep -rn "motion-reduce\|useReducedMotion" src`).
 Don't be the first to skip it.
@@ -217,8 +217,8 @@ interactive above the fold at t=0, and say why in a comment.
 
 Adding another island is an ask-first change (`AGENTS.md`). Before asking,
 check whether CSS can do it. Most of this site's motion is CSS — the hover
-states, the corner marks, the edge glow, the logo crossfade, the view
-transitions, the blog lightbox — and none of it costs hydration.
+states, the corner marks, the edge glow, the view transitions, the blog
+lightbox — and none of it costs hydration.
 
 ### Prefetch
 
@@ -251,66 +251,67 @@ specimen SVG and is the slowest page by design — it is a specimen sheet, not
 a template to copy. A new content page should stay near the ~100KB the blog
 pages weigh.
 
+**The home page has a size line: 43.8KB compressed.** Lighthouse models TCP
+slow start, 10 then 20 segments of 1460 bytes, so a document up to 43,800
+bytes on the wire arrives in two round trips and a larger one takes a third,
+about 150ms of FCP and LCP on its mobile profile. Cloudflare compresses the
+page like brotli quality 4 (predicted 46.36KB, measured 46.57KB live). The
+portfolio rework crossed the line (46.6KB, FCP 1053 → 1203ms like for like);
+the clean-up of 2026-12-16 came back to 42.6KB. Measure a home-page change
+with brotli quality 4, not with the local preview, which gzips. Inline SVG
+path data is the costliest per byte: it compresses about 2× where repeated
+markup compresses about 6×, so a large mark belongs in a mask file
+(`MaskLayer` in `ProjectLogo.tsx`).
+
 ### Scripts that wait for the paint
 
 A script that does nothing until the reader acts should not compete with the
-largest paint. `selection-dimensions.js` is one: as a `defer` script its 56KB
-went out before the largest paint and cost about 0.5s of LCP under
-Lighthouse's throttled network. `Layout.astro` now loads it with a small inline
-loader: after `load`, then the first `largest-contentful-paint` entry (the first
-`paint` where LCP is not reported, as in Safari), then idle time, with a 1s
-ceiling. `load` alone fired before the first paint on a fast connection, and
-two animation frames ran before the paint in headless Chrome. A window flag
-stops a second copy after a `ClientRouter` swap.
+largest paint. `hero-interactions.js` and `edge-glow.js` are two: as `defer`
+scripts they finished before the largest paint, and mobile LCP on / went from
+1504ms to 1227ms once they waited. `Layout.astro` loads them with a small
+inline loader: after `load`, then the first `largest-contentful-paint` entry
+(the first `paint` where LCP is not reported, as in Safari), then idle time,
+with a 1s ceiling. `load` alone fired before the first paint on a fast
+connection, and two animation frames ran before the paint in headless Chrome.
+A window flag stops a second copy after a `ClientRouter` swap.
 
 ---
 
-## 6. The selection outline
+## 6. Project-card marks
 
-`public/selection-dimensions.js` moves the outline around selected text by
-hand, in `requestAnimationFrame`. A script in `public/` cannot import
-`animation.ts`, so it restates the values: change one, change both.
+Three marks on the home page's Tools cards play while the card is hovered.
+All three live in `ProjectLogo.tsx` and take a `playing` flag from
+`ProjectGrid`; the copy of a mark in the open modal never plays.
 
-**Curve.** The outline is one band per visual line (`DESIGN.md` §3).
-When the selection reshapes, each band's four edges close the same share of
-their gap per millisecond, `1 − e^(−dt/τ)`. τ is `300 / (10 ln 2)`, about 43ms,
-which is `EASING.easeOutExpo` over `DURATION.slow`: within 0.1% at 300ms. The
-state is only where an edge is and where it is going, so a new target mid-move
-carries on from the shape in between.
+| Mark    | What it does                                                                                                      | Drives it                                                |
+| ------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Tockpad | The tag bounces on the app's own match spring: scale `1 − 4 · 0.05 · l(1 − l)`, dip 0.950, peak 1.049, about 0.5s | Motion `animate()`, 4 Hz, damping ratio 0.45             |
+| pi      | Replays pi.dev's falling-block build in ink, 24 frames at 18 fps, then rests 800ms and loops                      | a `setTimeout` chain over precomputed frames             |
+| Caleido | The solid top half turns: solid → one triangle set → the other → solid, a 420ms wave from the top tip each step   | CSS opacity transitions, stepped by a `setTimeout` chain |
 
-**Why not a spring.** The `.theme-roll` comment in `global.css` records a
-critically damped spring tried there and reverted: it starts at rest, so it
-hangs before it moves. This approach starts at full speed, as easeOutExpo does.
+The rules they share, each from a defect found in review (2026-12-15):
 
-**Bands grow one axis at a time** (`STAGED_GROWTH`, `STAGE_SHARE = 0.6`). An
-arriving band grows its height at its neighbour's width, then widens or narrows
-to its own once it reaches 60% of its height. A leaving band narrows to its
-neighbour first, then collapses, and is dropped once the shape settles. So a
-one-line rectangle grows its step instead of popping one in.
+- **A real hover only.** `useCanHover()` reads `(hover: hover) and (pointer: fine)`.
+  A phone fires `mouseenter` on a tap and never `mouseleave`, so hover-keyed
+  motion there started on a tap and never stopped (measured: Caleido still
+  looping 4s after its modal closed).
+- **Leaving finishes the run.** pi lands on its mark, Caleido returns to solid,
+  Tockpad settles at 1. Stopping on leave froze Tockpad mid-bounce at 0.96.
+  The run lives in refs, so a hover change cannot cut it; only an unmount does.
+- **Rest draws the plain mark.** At rest pi and Caleido draw their static
+  shapes, not the animation's pieces: 31 pieces side by side antialias into
+  hairline seams. Mid-cycle, Caleido lays its solid shape over the pieces
+  whenever the step is solid.
+- **Reduced motion never starts them.** They are decorative, which
+  `ui-craft` allows to drop entirely; a timer and a Motion spring are both out
+  of reach of the global clamp (§3).
+- **Unique SVG ids.** The card and its modal draw the same mark, so a fixed
+  gradient or mask id appeared twice and resolved to whichever copy came first;
+  `useSvgId()` gives each mount its own.
 
-**The stroke dims while it moves.** Past 1px a frame the outline eases toward
-0.4 of its ink (`MOVING_INK`), so an edge sweeping across a line of words does
-not strike them through, and returns to full as it settles. Rules and labels
-keep their own opacity.
-
-**Rules draw per axis.** The rules measure the outline's bounding box. It
-carries a width rule from 44px wide and a height rule from 28px tall. A shown
-rule hides only under 40 and 24, so a drag across the line does not flicker it.
-Below both, one centred `W × H` label stands in. A rule that forms draws out
-from its number on the edges' curve while the number counts up from 0; one that
-goes draws back in and counts down. A new outline starts with its rules drawn
-and only fades: in over 150ms (`DURATION.fast`), out over 120ms, both on an
-ease-out cubic. The exit is shorter than the entrance and than any token:
-deselecting is the reader's own act, so the answer to it should come quicker.
-
-**Only a selection draws a redline.** Hover and keyboard-focus redlines on
-links and controls were removed by design call (`DESIGN.md`).
-
-**Reduced motion keeps the fades and drops the travel.** Edges and rules
-land at once, so nothing counts, stages or dims, but the fades run:
-they change opacity and move nothing. The script runs for fine pointers only.
-No frames run at rest, and a scroll needs no redraw: the overlay scrolls with
-the page.
+Past the 0.3s band (§2) on purpose: pi's build is pi.dev's own intro and the
+loops are decoration the owner asked for. Tockpad's spring is the app's
+feel, so it is written as stiffness and damping, not a `SPRING_CONFIG` entry.
 
 ---
 

@@ -121,12 +121,12 @@ When you do need an island, give it the narrowest directive that works —
 Three patterns already avoid React entirely and are worth copying:
 
 - **A vanilla script in `public/`** — `edge-glow.js`, `hero-interactions.js`,
-  `codeblock-copy.js`, `blog-lightbox.js`, `selection-dimensions.js`. Loaded with
+  `codeblock-copy.js`, `blog-lightbox.js`. Loaded with
   `<script is:inline src="…" defer>`. Note: `public/` is not scanned for Tailwind
   classes, so these scripts write plain CSS class names defined in `global.css`.
-- **An inline `<script>` in the page** — the theme-aware logo swapping in
-  `index.astro`. Remember `ClientRouter` de-dupes inline scripts across
-  navigations, so re-run work on `astro:after-swap`.
+- **An inline `<script>` in the page** — the scroll restore and late-script
+  loader in `Layout.astro`. Remember `ClientRouter` de-dupes inline scripts
+  across navigations, so re-run work on `astro:after-swap`.
 - **CSS-only state** — `group-hover:`, `group-keyboard:`, the `.ca-*` corner
   classes. `group-keyboard:` is the house variant for anything a card reveals
   on hover (defined at the top of `global.css`). Never `group-focus-within:`:

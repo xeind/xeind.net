@@ -143,53 +143,10 @@ tint into a flat grey, so Kozo mixes 60% of `--color-border`, the sand of its
 hairlines, instead. The footer is filled with the accent, so
 `footer ::selection` mixes 25% of `currentColor` in every theme.
 
-`public/selection-dimensions.js` also outlines the whole selection. The selected
-text's rects merge into one band per visual line: rects that overlap vertically
-by more than half the shorter one share a line, so inline code stays in its
-line's band. Each band reaches down to the next line's top, and the outline is
-their contour, drawn as one closed path with mitred joins — a rectangle for one
-line, a stepped shape for more. Width and height rules measure its bounding box.
-
-While either rule shows, the outer corners carry `CornerDiamond`'s mark: a 1px
-turned square filled with the surface, its side the corner's shorter arm / 4,
-up to 8px. A corner under 3px, or one whose neighbour sits closer than two
-sides, takes none. Inner corners never do.
-
-The side rails carry no ruler. imdaryl.com marks a selection on both rails,
-but there the box has no labels; here the box already shows its height, so
-rail rulers printed it three times.
-
-Only selected text gets a redline. Hover and keyboard-focus redlines on links
-and controls shipped and were removed by design call; don't bring them back
-without a new one.
-
-The overlay sits in the document: a 1px absolute svg at the origin, drawing in
-page coordinates, so it scrolls with the text on the compositor. A selection
-inside a fixed ancestor (the footer) pins it to the viewport
-(`data-anchor="viewport"`). The script hides it through `svg.style`, never the
-`display` attribute: Tailwind's preflight `svg { display: block }` beats a
-presentation attribute, and left a ghost label on screen.
-
-Its ink is the accent, or in the footer the selected text's colour. The labels
-carry a 3px halo in the first opaque background behind the selected text (the
-accent in the footer), so a number over words stays readable. Each theme rules
-the outline through five variables in `global.css`, read per new outline and on
-a theme change:
-
-| Variable                       | Kozo, Blueprint | Manila, Nightingale | Meaning                                                            |
-| ------------------------------ | --------------- | ------------------- | ------------------------------------------------------------------ |
-| `--selection-stroke-wobble`    | 0               | 0                   | Most a line strays from straight, px. 0 snaps                      |
-| `--selection-stroke-passes`    | 1               | 1                   | 2 adds a faint second stroke                                       |
-| `--selection-stroke-opacity`   | 1               | 1                   | The outline stroke's opacity at rest                               |
-| `--selection-stroke-overshoot` | 1.5             | 0                   | Stubs continuing both edges past each outer corner, px. 0 for none |
-| `--selection-stroke-weight`    | 1               | 1                   | The outline stroke's width, px                                     |
-
-A straight pen with overshot corners on Kozo and Blueprint, clean hairlines on
-the two dark themes. Blueprint once had a pencil (a 0.45px wobble and a
-doubled 80% stroke); beside the ruled hairlines and corner diamonds it read as
-wonky, so it takes Kozo's pen from `:root`. The script still draws wobble and
-a second pass for any theme that sets them, and falls back to the clean style.
-The comments beside the variables record what was tried on Kozo and rejected.
+The tint is the whole treatment. A measured outline around the selection
+(`selection-dimensions.js`, after imdaryl.com) shipped and was removed by
+owner call on 2026-12-14; don't bring it back, or any hover or focus
+redline, without a new one. Its design record is in git history.
 
 ### Opacity ladder
 
@@ -255,12 +212,12 @@ Where the ladder does apply, use the four solid tones:
 --logo-accent-100  --logo-accent-35
 ```
 
-Each is the theme's ink already composited over the tile background, so a tile
-at `55` and a file-based logo at `55` land on the identical pixel. Reaching for
-`opacity: 0.55` instead breaks that agreement — an `<img>`-loaded SVG cannot
-read these variables and has to bake the same hex, so the two halves of the
-system would disagree. `ProjectLogo`'s ATAX grid is the reference: 25 tiles,
-each naming a tone.
+Each is the theme's ink already composited over the tile background, so a mark
+at `75` lands on the same pixel in every logo. Reaching for `opacity: 0.75`
+instead breaks that agreement. An `<img>`-loaded SVG cannot read these
+variables at all; that is why no project mark is an `<img>` any more, and a
+large one is a CSS mask whose ink is the variable. `ProjectLogo`'s filipinameet
+mark is the reference: two masks, one at `100` and one at `75`.
 
 **4. Gradient stops are variables, not colors.** The Astro mark in `Footer.astro`
 runs `--color-secondary` → `--color-tertiary`:
@@ -626,17 +583,17 @@ footer sits behind at `-z-10`. Don't change that without reading `Footer.astro`.
 
 ### z-index ladder
 
-| Layer     | Contents                                                                                                                                                                                                                                                                     |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-10`     | Footer, behind the page                                                                                                                                                                                                                                                      |
-| `0`       | Written explicitly (`z-0`, 15 uses) to pin backgrounds under content in a new stacking context                                                                                                                                                                               |
-| `10`      | Content inside a Panel, edge-glow strips                                                                                                                                                                                                                                     |
-| `20`      | Corner diamonds and brackets                                                                                                                                                                                                                                                 |
-| `30`      | Modal close button                                                                                                                                                                                                                                                           |
-| `40`      | Modal backdrop (`bg-black/30`)                                                                                                                                                                                                                                               |
-| `50`      | Modal content                                                                                                                                                                                                                                                                |
-| `2`       | Lightbox nav/counter, plain CSS inside the 9998/9999 layers                                                                                                                                                                                                                  |
-| 9998/9999 | Blog image lightbox (`global.css`), the link-hint tooltip (`hero-interactions.js`) and the selection overlay (`.selection-dimensions`, on 9998) — cursor-transients that must clear the modal portal, which mounts later in `<body>` and out-paints anything at its own z-50 |
+| Layer     | Contents                                                                                                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `-10`     | Footer, behind the page                                                                                                                                                                                            |
+| `0`       | Written explicitly (`z-0`, 15 uses) to pin backgrounds under content in a new stacking context                                                                                                                     |
+| `10`      | Content inside a Panel, edge-glow strips                                                                                                                                                                           |
+| `20`      | Corner diamonds and brackets                                                                                                                                                                                       |
+| `30`      | Modal close button                                                                                                                                                                                                 |
+| `40`      | Modal backdrop (`bg-black/30`)                                                                                                                                                                                     |
+| `50`      | Modal content                                                                                                                                                                                                      |
+| `2`       | Lightbox nav/counter, plain CSS inside the 9998/9999 layers                                                                                                                                                        |
+| 9998/9999 | Blog image lightbox (`global.css`) and the link-hint tooltip (`hero-interactions.js`) — cursor-transients that must clear the modal portal, which mounts later in `<body>` and out-paints anything at its own z-50 |
 
 Stay on this ladder. A new value means a new layer, and there is no room for one.
 

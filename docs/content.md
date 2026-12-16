@@ -104,8 +104,8 @@ neighbour the way an award description does. Two or three lines (roughly
 
 - **Plain and specific.** `Static analysis inside Neovim` beats
   `A powerful tool for code quality`.
-- **Numbers over adjectives.** ATAX's second bullet is entropy, UACI, NPCR,
-  correlation and runtime — it needs no praise words.
+- **Numbers over adjectives.** Yield's second bullet is "cutting lookups from
+  5–10 s to 100–200 ms" — it needs no praise words.
 - **Full stops on bullets, none on `description`.** A bullet is a sentence; a
   `description` is a label.
 - **No marketing register.** No "seamless", "robust", "cutting-edge",
