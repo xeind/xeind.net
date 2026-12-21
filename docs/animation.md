@@ -283,11 +283,11 @@ Three marks on the home page's Tools cards play while the card is hovered.
 All three live in `ProjectLogo.tsx` and take a `playing` flag from
 `ProjectGrid`; the copy of a mark in the open modal never plays.
 
-| Mark    | What it does                                                                                                      | Drives it                                                |
-| ------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Tockpad | The tag bounces on the app's own match spring: scale `1 − 4 · 0.05 · l(1 − l)`, dip 0.950, peak 1.049, about 0.5s | Motion `animate()`, 4 Hz, damping ratio 0.45             |
-| pi      | Replays pi.dev's falling-block build in ink, 24 frames at 18 fps, then rests 800ms and loops                      | a `setTimeout` chain over precomputed frames             |
-| Caleido | The solid top half turns: solid → one triangle set → the other → solid, a 420ms wave from the top tip each step   | CSS opacity transitions, stepped by a `setTimeout` chain |
+| Mark    | What it does                                                                                                                        | Drives it                                                                              |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Tockpad | The tag bounces on the app's own match spring: scale `1 − 4 · 0.05 · l(1 − l)`, dip 0.950, peak 1.049, about 0.5s                   | Motion `animate()`, 4 Hz, damping ratio 0.45                                           |
+| pi      | Replays pi.dev's falling-block build in ink, 24 frames at 18 fps, then rests 800ms and loops                                        | a `setTimeout` chain over precomputed frames                                           |
+| Caleido | Three ink plates, each the C dragged 70 units and slit at its seams; drag and seams shrink to one solid C in 420ms, return in 560ms | Motion `animate()` on one progress value, easeOutCubic; plate paths rebuilt each frame |
 
 The rules they share, each from a defect found in review (2026-12-15):
 
@@ -295,13 +295,14 @@ The rules they share, each from a defect found in review (2026-12-15):
   A phone fires `mouseenter` on a tap and never `mouseleave`, so hover-keyed
   motion there started on a tap and never stopped (measured: Caleido still
   looping 4s after its modal closed).
-- **Leaving finishes the run.** pi lands on its mark, Caleido returns to solid,
-  Tockpad settles at 1. Stopping on leave froze Tockpad mid-bounce at 0.96.
+- **Leaving finishes the run.** pi lands on its mark, Caleido finishes
+  registering and then spreads, Tockpad settles at 1. Caleido also finishes
+  spreading before a new hover registers it again. Stopping on leave froze Tockpad mid-bounce at 0.96.
   The run lives in refs, so a hover change cannot cut it; only an unmount does.
-- **Rest draws the plain mark.** At rest pi and Caleido draw their static
-  shapes, not the animation's pieces: 31 pieces side by side antialias into
-  hairline seams. Mid-cycle, Caleido lays its solid shape over the pieces
-  whenever the step is solid.
+- **Rest draws the plain mark.** At rest pi draws its static shape, not the
+  animation's pieces: pieces side by side antialias into hairline seams.
+  Registered, Caleido lays one solid C over its stacked plates for the same
+  reason.
 - **Reduced motion never starts them.** They are decorative, which
   `ui-craft` allows to drop entirely; a timer and a Motion spring are both out
   of reach of the global clamp (§3).
@@ -309,8 +310,9 @@ The rules they share, each from a defect found in review (2026-12-15):
   gradient or mask id appeared twice and resolved to whichever copy came first;
   `useSvgId()` gives each mount its own.
 
-Past the 0.3s band (§2) on purpose: pi's build is pi.dev's own intro and the
-loops are decoration the owner asked for. Tockpad's spring is the app's
+Past the 0.3s band (§2) on purpose: pi's build is pi.dev's own intro, the
+loops are decoration the owner asked for, and Caleido's plates travel 70
+units each way. Tockpad's spring is the app's
 feel, so it is written as stiffness and damping, not a `SPRING_CONFIG` entry.
 
 ---

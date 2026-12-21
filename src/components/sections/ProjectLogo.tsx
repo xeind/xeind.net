@@ -691,94 +691,218 @@ function PiExtensionsLogo({
   );
 }
 
-// Drawn for this site with the logo-design skill: a hexagonal C of five
-// mirror panes, each pushed 6 units out from the centre, solid above its
-// horizontal centre line and kaleidoscope triangles below it. Each pane is
-// cut into 4 rows of triangles; the ring is rows 2 and 3, and below the
-// line only their outward-pointing triangles are inked. The broken half is
-// what sets it apart from the many plain hexagonal C marks an image search
-// turned up. Tried and dropped: triangle mosaics, a star-holed C, fades
-// along the C and a camera-iris cut (busy, unfinished or a camera cliche at
-// plate size). CALEIDO_SOLID_PATH is the top half; CALEIDO_REST the bottom
-// half's triangles; CALEIDO_TOP_A and _B cut the top into the ring's two
-// triangle orientations for the hover, t placing each piece along the C
-// from the top tip (0) to where the top half ends on pane 3 (1).
-const CALEIDO_SOLID_PATH =
-  "M224.53 68.8 L131 14.8 L131 68.8 L177.77 95.8Z M31.47 68.8 L78.23 95.8 L125 68.8 L125 14.8Z M28.47 128 L75.23 128 L75.23 101 L28.47 74Z";
-const CALEIDO_REST = [
-  { d: "M51.85 141.5 L28.47 155 L28.47 128Z", t: 0.06 },
-  { d: "M75.23 155 L51.85 168.5 L51.85 141.5Z", t: 0.14 },
-  { d: "M51.85 168.5 L28.47 182 L28.47 155Z", t: 0.16 },
-  { d: "M54.85 173.7 L54.85 200.7 L31.47 187.2Z", t: 0.24 },
-  { d: "M78.23 160.2 L78.23 187.2 L54.85 173.7Z", t: 0.26 },
-  { d: "M78.23 187.2 L78.23 214.2 L54.85 200.7Z", t: 0.34 },
-  { d: "M101.62 173.7 L101.62 200.7 L78.23 187.2Z", t: 0.4 },
-  { d: "M101.62 200.7 L101.62 227.7 L78.23 214.2Z", t: 0.46 },
-  { d: "M125 187.2 L125 214.2 L101.62 200.7Z", t: 0.54 },
-  { d: "M125 214.2 L125 241.2 L101.62 227.7Z", t: 0.56 },
-  { d: "M131 214.2 L154.38 227.7 L131 241.2Z", t: 0.64 },
-  { d: "M131 187.2 L154.38 200.7 L131 214.2Z", t: 0.66 },
-  { d: "M154.38 200.7 L177.77 214.2 L154.38 227.7Z", t: 0.74 },
-  { d: "M154.38 173.7 L177.77 187.2 L154.38 200.7Z", t: 0.8 },
-  { d: "M177.77 187.2 L201.15 200.7 L177.77 214.2Z", t: 0.86 },
-  { d: "M177.77 160.2 L201.15 173.7 L177.77 187.2Z", t: 0.94 },
-  { d: "M201.15 173.7 L224.53 187.2 L201.15 200.7Z", t: 0.96 },
-] as const;
-const CALEIDO_TOP_A = [
-  { d: "M224.53 68.8 L201.15 55.3 L201.15 82.3Z", t: 0.04 },
-  { d: "M201.15 82.3 L177.77 68.8 L177.77 95.8Z", t: 0.06 },
-  { d: "M201.15 55.3 L177.77 41.8 L177.77 68.8Z", t: 0.14 },
-  { d: "M177.77 68.8 L154.38 55.3 L154.38 82.3Z", t: 0.2 },
-  { d: "M177.77 41.8 L154.38 28.3 L154.38 55.3Z", t: 0.26 },
-  { d: "M154.38 55.3 L131 41.8 L131 68.8Z", t: 0.34 },
-  { d: "M154.38 28.3 L131 14.8 L131 41.8Z", t: 0.36 },
-  { d: "M125 14.8 L101.62 28.3 L125 41.8Z", t: 0.44 },
-  { d: "M125 41.8 L101.62 55.3 L125 68.8Z", t: 0.46 },
-  { d: "M101.62 28.3 L78.23 41.8 L101.62 55.3Z", t: 0.54 },
-  { d: "M101.62 55.3 L78.23 68.8 L101.62 82.3Z", t: 0.6 },
-  { d: "M78.23 41.8 L54.85 55.3 L78.23 68.8Z", t: 0.66 },
-  { d: "M78.23 68.8 L54.85 82.3 L78.23 95.8Z", t: 0.74 },
-  { d: "M54.85 55.3 L31.47 68.8 L54.85 82.3Z", t: 0.76 },
-  { d: "M28.47 74 L28.47 101 L51.85 87.5Z", t: 0.84 },
-  { d: "M51.85 87.5 L51.85 114.5 L75.23 101Z", t: 0.86 },
-  { d: "M51.85 114.5 L28.47 101 L28.47 128Z", t: 0.94 },
-  { d: "M51.85 114.5 L51.85 128 L75.23 128Z", t: 0.97 },
-] as const;
-const CALEIDO_TOP_B = [
-  { d: "M201.15 82.3 L201.15 55.3 L177.77 68.8Z", t: 0.08 },
-  { d: "M177.77 95.8 L177.77 68.8 L154.38 82.3Z", t: 0.12 },
-  { d: "M177.77 68.8 L177.77 41.8 L154.38 55.3Z", t: 0.2 },
-  { d: "M154.38 82.3 L154.38 55.3 L131 68.8Z", t: 0.28 },
-  { d: "M154.38 55.3 L154.38 28.3 L131 41.8Z", t: 0.32 },
-  { d: "M125 41.8 L101.62 28.3 L101.62 55.3Z", t: 0.48 },
-  { d: "M125 68.8 L101.62 55.3 L101.62 82.3Z", t: 0.52 },
-  { d: "M101.62 55.3 L78.23 41.8 L78.23 68.8Z", t: 0.6 },
-  { d: "M101.62 82.3 L78.23 68.8 L78.23 95.8Z", t: 0.68 },
-  { d: "M78.23 68.8 L54.85 55.3 L54.85 82.3Z", t: 0.72 },
-  { d: "M51.85 87.5 L28.47 101 L51.85 114.5Z", t: 0.88 },
-  { d: "M75.23 101 L51.85 114.5 L75.23 128Z", t: 0.92 },
-  { d: "M51.85 114.5 L28.47 128 L51.85 128Z", t: 0.98 },
-] as const;
+// The Caleido app's mark (grainbloom docs/plan/logo-decision.md). Three
+// plates, each the bold hexagonal C dragged 70 units at 120 degrees from the
+// others and slit only at the corner seams that run along its own drag. In
+// ink a region's tone counts the plates over it: one is ink-35, two ink-55,
+// all three ink-100. All three meet only on the C, and only between the
+// seams, so the five-piece C is what the plates share; no plate is cut into
+// five. Hovering shrinks the drag and the seams to nothing: the plates
+// register into one solid C.
+const CALEIDO_C =
+  "M720 380 L472 237 L224 380 L224 666 L472 809 L720 666 L602 598 L472 673 L342 598 L342 448 L472 373 L602 448Z";
 
-/* The hover turns the kaleidoscope in the solid top half; the broken bottom
-   half holds still. The top is cut into the ring's triangles in two
-   orientations, A and B, which together are exactly the solid shape. It
-   steps solid -> A only -> B only -> solid, each step a wave from the top
-   tip along the C: every piece crossfades over CALEIDO_FADE_MS on the house
-   ease-out cubic, delayed by its place t. At rest the top is drawn as the
-   one solid path, so no seam between pieces shows when nothing moves. */
-/** The house curve, from the motion tokens in src/lib/config/animation.ts. */
-const CALEIDO_EASE = `cubic-bezier(${EASING.easeOutCubic.join(", ")})`;
-const CALEIDO_WAVE_MS = 420;
-const CALEIDO_FADE_MS = 180;
-/** One step: the wave, the last fade, and a beat to see the pattern. */
-const CALEIDO_STEP_MS = CALEIDO_WAVE_MS + CALEIDO_FADE_MS + 380;
-/** Which top pieces show at each step: solid, A only, B only. */
-const CALEIDO_STEPS = [
-  { a: true, b: true },
-  { a: true, b: false },
-  { a: false, b: true },
+type CaleidoPoint = readonly [number, number];
+const CALEIDO_CENTRE: CaleidoPoint = [472, 523];
+/** The C's five sides in loop order, from the top arm's tip to the bottom
+    arm's. Joint j, 1 to 4, is the corner where side j - 1 meets side j. */
+const CALEIDO_SIDES: readonly {
+  outer: readonly [CaleidoPoint, CaleidoPoint];
+  inner: readonly [CaleidoPoint, CaleidoPoint];
+}[] = [
+  {
+    outer: [
+      [720, 380],
+      [472, 237],
+    ],
+    inner: [
+      [602, 448],
+      [472, 373],
+    ],
+  },
+  {
+    outer: [
+      [472, 237],
+      [224, 380],
+    ],
+    inner: [
+      [472, 373],
+      [342, 448],
+    ],
+  },
+  {
+    outer: [
+      [224, 380],
+      [224, 666],
+    ],
+    inner: [
+      [342, 448],
+      [342, 598],
+    ],
+  },
+  {
+    outer: [
+      [224, 666],
+      [472, 809],
+    ],
+    inner: [
+      [342, 598],
+      [472, 673],
+    ],
+  },
+  {
+    outer: [
+      [472, 809],
+      [720, 666],
+    ],
+    inner: [
+      [472, 673],
+      [602, 598],
+    ],
+  },
+];
+const CALEIDO_COS30 = Math.cos(Math.PI / 6);
+/** Each plate's drag direction and the joints where it is slit. Every
+    joint's seam runs from the centre through its corner, parallel to the
+    drag of exactly one plate, so a slit stays open as its plate is dragged. */
+const CALEIDO_PLATES = [
+  { dir: [0, -1], slits: [1, 4] },
+  { dir: [CALEIDO_COS30, 0.5], slits: [2] },
+  { dir: [-CALEIDO_COS30, 0.5], slits: [3] },
 ] as const;
+const CALEIDO_DRAG = 70;
+const CALEIDO_SEAM = 14;
+/** Past the 0.3s band on purpose: the plates travel 70 units. */
+const CALEIDO_IN_S = 0.42;
+const CALEIDO_OUT_S = 0.56;
+const CALEIDO_EASE = EASING.easeOutCubic as [number, number, number, number];
+
+/* The run lives outside React state. A run that starts plays to its end;
+   only then does the mark read the hover again and run the other way if it
+   changed, so neither registering nor spreading is ever cut off. */
+interface CaleidoRun {
+  wanted: boolean;
+  phase: "rest" | "in" | "held" | "out";
+  controls?: ReturnType<typeof animate>;
+  plates: (SVGPathElement | null)[];
+  solid: SVGPathElement | null;
+}
+
+/** Where line p + t d crosses the line through a and b. */
+function caleidoCross(
+  p: CaleidoPoint,
+  d: CaleidoPoint,
+  a: CaleidoPoint,
+  b: CaleidoPoint,
+): CaleidoPoint {
+  const e = [b[0] - a[0], b[1] - a[1]];
+  const t = ((a[0] - p[0]) * e[1] - (a[1] - p[1]) * e[0]) / (d[0] * e[1] - d[1] * e[0]);
+  return [p[0] + t * d[0], p[1] + t * d[1]];
+}
+
+/** Where the seam at joint j, half-width h, cuts side s: its outer and inner
+    points, on the seam edge that faces the side. */
+function caleidoCut(s: number, j: number, h: number): [CaleidoPoint, CaleidoPoint] {
+  const side = CALEIDO_SIDES[s];
+  const corner = CALEIDO_SIDES[j].outer[0];
+  const [cx, cy] = CALEIDO_CENTRE;
+  const len = Math.hypot(corner[0] - cx, corner[1] - cy);
+  const d: CaleidoPoint = [(corner[0] - cx) / len, (corner[1] - cy) / len];
+  const mid = [
+    (side.outer[0][0] + side.outer[1][0]) / 2,
+    (side.outer[0][1] + side.outer[1][1]) / 2,
+  ];
+  const sign = -d[1] * (mid[0] - cx) + d[0] * (mid[1] - cy) > 0 ? 1 : -1;
+  const p: CaleidoPoint = [cx - d[1] * h * sign, cy + d[0] * h * sign];
+  return [caleidoCross(p, d, ...side.outer), caleidoCross(p, d, ...side.inner)];
+}
+
+/** The piece made of sides a to b, between seams of half-width h. */
+function caleidoPiece(a: number, b: number, h: number): CaleidoPoint[] {
+  const [startOuter, startInner] =
+    a === 0 ? [CALEIDO_SIDES[0].outer[0], CALEIDO_SIDES[0].inner[0]] : caleidoCut(a, a, h);
+  const [endOuter, endInner] =
+    b === 4 ? [CALEIDO_SIDES[4].outer[1], CALEIDO_SIDES[4].inner[1]] : caleidoCut(b, b + 1, h);
+  const outer = [startOuter];
+  const inner = [startInner];
+  for (let s = a; s < b; s++) {
+    outer.push(CALEIDO_SIDES[s].outer[1]);
+    inner.push(CALEIDO_SIDES[s].inner[1]);
+  }
+  return [...outer, endOuter, endInner, ...inner.reverse()];
+}
+
+/** One closed subpath, wound clockwise, so the nonzero rule fills a set of
+    them as their union. */
+function caleidoRing(pts: readonly CaleidoPoint[]): string {
+  const area = pts.reduce((sum, p, i) => {
+    const q = pts[(i + 1) % pts.length];
+    return sum + p[0] * q[1] - q[0] * p[1];
+  }, 0);
+  const ring = area < 0 ? [...pts].reverse() : pts;
+  return `M${ring.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L")}Z`;
+}
+
+/** A piece dragged along (dx, dy): itself, its moved copy and the band each
+    edge sweeps between them. */
+function caleidoSwept(pts: readonly CaleidoPoint[], dx: number, dy: number): string {
+  const moved = pts.map(([x, y]): CaleidoPoint => [x + dx, y + dy]);
+  const parts = [caleidoRing(pts), caleidoRing(moved)];
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    // An edge along the drag sweeps no area.
+    if (Math.abs((b[0] - a[0]) * dy - (b[1] - a[1]) * dx) > 0.5) {
+      parts.push(caleidoRing([a, b, [b[0] + dx, b[1] + dy], [a[0] + dx, a[1] + dy]]));
+    }
+  });
+  return parts.join(" ");
+}
+
+/** Plate i's path at spread k, 1 at rest and 0 registered. */
+function caleidoPlate(i: number, k: number): string {
+  const { dir, slits } = CALEIDO_PLATES[i];
+  const h = (CALEIDO_SEAM / 2) * k;
+  const pieces: string[] = [];
+  let first = 0;
+  for (const joint of [...slits, 5]) {
+    pieces.push(
+      caleidoSwept(
+        caleidoPiece(first, joint - 1, h),
+        dir[0] * CALEIDO_DRAG * k,
+        dir[1] * CALEIDO_DRAG * k,
+      ),
+    );
+    first = joint;
+  }
+  return pieces.join(" ");
+}
+
+/** Draws the plates at progress p, 0 spread and 1 registered. Every clip
+    and fill reads the plates through <use>, so three writes redraw them all. */
+function drawCaleido(run: CaleidoRun, p: number) {
+  CALEIDO_PLATES.forEach((_, i) => {
+    run.plates[i]?.setAttribute("d", caleidoPlate(i, 1 - p));
+  });
+  // Registered, one plain path covers the stacked edges, which antialias
+  // into a faint lighter rim.
+  run.solid?.setAttribute("opacity", p === 1 ? "1" : "0");
+}
+
+function advanceCaleido(run: CaleidoRun) {
+  const registering = run.phase === "rest" && run.wanted;
+  const spreading = run.phase === "held" && !run.wanted;
+  if (!registering && !spreading) return;
+  run.phase = registering ? "in" : "out";
+  run.controls = animate(registering ? 0 : 1, registering ? 1 : 0, {
+    duration: registering ? CALEIDO_IN_S : CALEIDO_OUT_S,
+    ease: CALEIDO_EASE,
+    onUpdate: (p) => drawCaleido(run, p),
+    onComplete: () => {
+      run.phase = registering ? "held" : "rest";
+      advanceCaleido(run);
+    },
+  });
+}
 
 function CaleidoLogo({
   className,
@@ -791,50 +915,31 @@ function CaleidoLogo({
   playing: boolean;
   reducedMotion: boolean;
 }) {
-  // null: at rest, the solid path. A number: the step on screen, drawn in
-  // pieces.
-  const [step, setStep] = useState<number | null>(null);
-  const wanted = useRef(false);
-  const running = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const plateId = useSvgId("caleido-plate");
+  const clipA = useSvgId("caleido-clip-a");
+  const clipB = useSvgId("caleido-clip-b");
+  const run = useRef<CaleidoRun>({ wanted: false, phase: "rest", plates: [], solid: null });
 
-  // As pi's build: hovering starts the turning, it cycles while the card is
-  // hovered, and leaving lets the cycle reach solid again instead of cutting
-  // it off. A timer drives it, so it checks reduced motion itself.
+  // Motion's animate() is out of reach of the global reduced-motion clamp,
+  // so the flag gates the hover here. Changing it only updates what the run
+  // wants; a run under way finishes first.
   useEffect(() => {
-    wanted.current = playing && !reducedMotion;
-    if (!wanted.current || running.current) return;
-    running.current = true;
-    const go = (next: number) => {
-      if (next === 1 && !wanted.current) {
-        // Back at solid and no longer hovered: hand back to the one path.
-        setStep(null);
-        running.current = false;
-        return;
-      }
-      setStep(next);
-      timer.current = setTimeout(() => go((next + 1) % CALEIDO_STEPS.length), CALEIDO_STEP_MS);
-    };
-    // Mount the pieces at solid first, so the first wave has a start to fade
-    // from.
-    timer.current = setTimeout(() => {
-      setStep(0);
-      timer.current = setTimeout(() => go(1), 30);
-    }, 0);
+    run.current.wanted = playing && !reducedMotion;
+    advanceCaleido(run.current);
   }, [playing, reducedMotion]);
 
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current);
-      running.current = false;
-    },
-    [],
-  );
+  // Only an unmount stops a run mid-way. Back at rest, a remount (React's
+  // development double mount) starts clean.
+  useEffect(() => {
+    const current = run.current;
+    return () => {
+      current.controls?.stop();
+      current.phase = "rest";
+      drawCaleido(current, 0);
+    };
+  }, []);
 
-  const fade = (t: number, shown: boolean) => ({
-    opacity: shown ? 1 : 0,
-    transition: `opacity ${CALEIDO_FADE_MS}ms ${CALEIDO_EASE} ${Math.round(t * CALEIDO_WAVE_MS)}ms`,
-  });
+  const plate = (i: number) => `#${plateId}-${i}`;
 
   return (
     <span
@@ -844,39 +949,54 @@ function CaleidoLogo({
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        viewBox="28 14 197 228"
+        viewBox="163 171 617 673"
         className="h-full w-auto max-w-full"
       >
-        <g fill="var(--logo-ink-100)">
-          {step !== null && (
-            <>
-              {CALEIDO_TOP_A.map(({ d, t }) => (
-                <path key={d} d={d} style={fade(t, CALEIDO_STEPS[step].a)} />
-              ))}
-              {CALEIDO_TOP_B.map(({ d, t }) => (
-                <path key={d} d={d} style={fade(t, CALEIDO_STEPS[step].b)} />
-              ))}
-            </>
-          )}
-          {/* The solid top lies over the pieces whenever the step is solid:
-              31 pieces side by side antialias into hairline seams. It fades
-              out as a wave starts, and back in only once the pieces have
-              closed up. At rest it is the only shape drawn. */}
-          <path
-            d={CALEIDO_SOLID_PATH}
-            style={
-              step === null
-                ? undefined
-                : {
-                    opacity: step === 0 ? 1 : 0,
-                    transition: `opacity 120ms ${CALEIDO_EASE} ${step === 0 ? CALEIDO_WAVE_MS + CALEIDO_FADE_MS : 0}ms`,
-                  }
-            }
-          />
-          {CALEIDO_REST.map(({ d }) => (
-            <path key={d} d={d} />
+        <defs>
+          {CALEIDO_PLATES.map((_, i) => (
+            <path
+              key={i}
+              id={`${plateId}-${i}`}
+              ref={(el) => {
+                run.current.plates[i] = el;
+              }}
+              d={caleidoPlate(i, 1)}
+            />
           ))}
+          <clipPath id={clipA}>
+            <use href={plate(0)} />
+          </clipPath>
+          <clipPath id={clipB}>
+            <use href={plate(1)} />
+          </clipPath>
+        </defs>
+        <g fill="var(--logo-ink-35)">
+          <use href={plate(0)} />
+          <use href={plate(1)} />
+          <use href={plate(2)} />
         </g>
+        <g fill="var(--logo-ink-55)">
+          <g clipPath={`url(#${clipA})`}>
+            <use href={plate(1)} />
+            <use href={plate(2)} />
+          </g>
+          <g clipPath={`url(#${clipB})`}>
+            <use href={plate(2)} />
+          </g>
+        </g>
+        <g fill="var(--logo-ink-100)" clipPath={`url(#${clipA})`}>
+          <g clipPath={`url(#${clipB})`}>
+            <use href={plate(2)} />
+          </g>
+        </g>
+        <path
+          ref={(el) => {
+            run.current.solid = el;
+          }}
+          d={CALEIDO_C}
+          fill="var(--logo-ink-100)"
+          opacity="0"
+        />
       </svg>
     </span>
   );
