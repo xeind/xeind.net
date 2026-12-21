@@ -47,6 +47,11 @@ const allProjects: Project[] = [
     liveUrl: "https://zed.dev/extensions/nightingale",
     agentPrompt:
       "Install the Nightingale theme (github.com/xeind/nightingale.nvim) in Zed, Neovim, and every terminal or CLI tool I use that its EXTRAS.md covers. Back up each config first.",
+    // The download is src/pages/themes/nightingale.ts, a build-time copy of url.
+    themeImport: {
+      url: "https://raw.githubusercontent.com/xeind/nightingale.nvim/main/extras/ghostty/nightingale",
+      downloadPath: "/themes/nightingale",
+    },
     technologies: ["Zed", "Neovim", "Lua", "TreeSitter"],
     featured: true,
     year: 2025,

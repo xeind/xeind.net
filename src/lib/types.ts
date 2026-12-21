@@ -33,6 +33,12 @@ export interface Project {
   /** A prompt the modal offers under "Copy to your agent", for a reader to
       paste into their coding agent. */
   agentPrompt?: string;
+  /** A color scheme a reader imports into their terminal: `url` is what the
+      modal copies, `downloadPath` the same file served from this site. */
+  themeImport?: {
+    url: string;
+    downloadPath: string;
+  };
   /** Set false to hide the project everywhere it is listed; the entry stays
       in the data. */
   featured?: boolean;

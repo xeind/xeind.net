@@ -98,6 +98,13 @@
 /site.webmanifest
   Cache-Control: public, max-age=0, must-revalidate
   Content-Type: application/manifest+json
+# Terminal color schemes, built by src/pages/themes/. The files have no
+# extension, as Ghostty's do; served as text/plain, Chrome saved the
+# download as nightingale.txt. Octet-stream keeps the name as written.
+/themes/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment
 /hero-interactions.js
   Cache-Control: public, max-age=0, must-revalidate
 /edge-glow.js

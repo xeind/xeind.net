@@ -186,7 +186,12 @@ function ModalCornerBrackets() {
   );
 }
 
-export default function ProjectGrid() {
+export default function ProjectGrid({
+  zedDownloads = {},
+}: {
+  /** Zed extension download counts by project id, fetched at build time. */
+  zedDownloads?: Record<string, number>;
+}) {
   const [activeProject, setActiveProject] = useState<(typeof projects)[0] | null>(null);
   // The card under the pointer, so its mark can play (Tockpad, pi).
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -491,6 +496,23 @@ export default function ProjectGrid() {
                           </motion.div>
                         )}
 
+                        {/* Its own line, not in the tag: at 390px the tag plus
+                            the count runs past the modal's edge. */}
+                        {zedDownloads[activeProject.id] !== undefined && (
+                          <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{
+                              opacity: 0,
+                              transition: { duration: 0.05 },
+                            }}
+                            className="text-tertiary mt-2 font-mono text-[0.6875rem] leading-4 tracking-wide"
+                          >
+                            {zedDownloads[activeProject.id].toLocaleString("en-US")} downloads on
+                            Zed
+                          </motion.p>
+                        )}
+
                         {/* Technologies */}
                         {activeProject.technologies && activeProject.technologies.length > 0 && (
                           <motion.div
@@ -511,6 +533,48 @@ export default function ProjectGrid() {
 
                       {/* Dashed separator */}
                       <div className="border-accent/20 -mt-px mb-4 border-t border-dashed" />
+
+                      {/* The things a reader takes away come first, above the
+                          description: the agent prompt, then the theme. */}
+                      {activeProject.agentPrompt && (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0, transition: { duration: 0.05 } }}
+                        >
+                          <AgentPrompt
+                            prompt={activeProject.agentPrompt}
+                            label={activeProject.title}
+                            onHover={brush}
+                            onCopy={clickLow}
+                          />
+                        </motion.div>
+                      )}
+
+                      {activeProject.themeImport && (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0, transition: { duration: 0.05 } }}
+                        >
+                          <AgentPrompt
+                            prompt={activeProject.themeImport.url}
+                            label={activeProject.title}
+                            heading="Import theme"
+                            copyLabel="Copy theme URL"
+                            copied={{
+                              title: "Copied theme URL",
+                              hint: "paste it into your terminal's theme import",
+                            }}
+                            download={{
+                              href: activeProject.themeImport.downloadPath,
+                              filename: activeProject.id,
+                            }}
+                            onHover={brush}
+                            onCopy={clickLow}
+                          />
+                        </motion.div>
+                      )}
 
                       {/* Description. No `layout`: the modal is still resizing
                           as it morphs from the plate, and a layout-animated
@@ -540,21 +604,6 @@ export default function ProjectGrid() {
                             </li>
                           ))}
                       </motion.ul>
-
-                      {activeProject.agentPrompt && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0, transition: { duration: 0.05 } }}
-                        >
-                          <AgentPrompt
-                            prompt={activeProject.agentPrompt}
-                            label={activeProject.title}
-                            onHover={brush}
-                            onCopy={clickLow}
-                          />
-                        </motion.div>
-                      )}
                     </motion.div>
                   </motion.div>
                 </div>
